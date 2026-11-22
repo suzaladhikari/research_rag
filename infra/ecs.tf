@@ -24,5 +24,7 @@ resource "aws_ecs_task_definition" "ui" {
     cpu = "256"  ## 0.25 vCPU 
     memory = "512" ## 512 MiB 
 
-    
+    container_definitions = jsonencode({
+        name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
+    })
 }
