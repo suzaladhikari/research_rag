@@ -15,3 +15,9 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
     })
 
 }
+
+resource "aws_ecs_task_definition" "ui" {
+    family = "research-rag-ui"
+    
+  
+}
