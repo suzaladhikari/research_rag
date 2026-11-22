@@ -51,9 +51,19 @@ resource "aws_ecs_task_definition" "ui" {
     memory = "512" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
 
-    container_definitions = jsonencode({
+    container_definitions = jsonencode([{
         name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
         image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
         portMappings = [{containerPort = 8501, protocol = "tcp"}]
-    })
+            ## adding the logo configuraiton 
+        logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+            "awslogs-group" = aws_cloudwatch_log_group.ui.name ## The name of the log group to put the task on
+            "awslogs-region" = var.aws_region
+            "awslogs-stream-prefix" = "ui"
+
+        }}
+    }])
+
 }
