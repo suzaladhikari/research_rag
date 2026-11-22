@@ -20,7 +20,16 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
     container_definitions = jsonencode({
         name = "api-conatiner" ## Name of the contianer after the container is created from ECS 
         image = "${aws_ecr_repository.services["api"].repository_url}:latest" ## This is the image that will run 
+
+        ### Setting up the log Configuration details
+        logDriver = "awslogs"
+        options = {
+            
+        }
+
     })
+
+
 
 }
 
