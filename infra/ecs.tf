@@ -50,18 +50,19 @@ resource "aws_ecs_task_definition" "ui" {
     cpu = "256"  ## 0.25 vCPU 
     memory = "512" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
-    task_role_arn = aws_iam_role.app_task.arn 
+
 
     container_definitions = jsonencode([{
-        name = "worker-conatiner" ## Name of the container after the conatiner is created for the ecs 
-        image = "${aws_ecr_repository.services["worker"].repository_url}:latest" ## This is the image that will run 
+        name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
+        image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
+        portMappings = [{containerPort = 8501, protocol = "tcp"}]
             ## adding the logo configuraiton 
         logConfiguration = {
         logDriver = "awslogs"
         options = {
-            "awslogs-group" = aws_cloudwatch_log_group.worker.name ## The name of the log group to put the task on
+            "awslogs-group" = aws_cloudwatch_log_group.ui.name ## The name of the log group to put the task on
             "awslogs-region" = var.aws_region
-            "awslogs-stream-prefix" = "worker"
+            "awslogs-stream-prefix" = "ui"
 
         }}
     }])
@@ -80,18 +81,17 @@ resource "aws_ecs_task_definition" "worker" {
     cpu = "256"  ## 0.25 vCPU 
     memory = "512" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
-
+    task_role_arn = aws_iam_role.app_task.arn 
     container_definitions = jsonencode([{
-        name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
-        image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
-        portMappings = [{containerPort = 8501, protocol = "tcp"}]
+        name = "worker-conatiner" ## Name of the container after the conatiner is created for the ecs 
+        image = "${aws_ecr_repository.services["worker"].repository_url}:latest" ## This is the image that will run 
             ## adding the logo configuraiton 
         logConfiguration = {
         logDriver = "awslogs"
         options = {
-            "awslogs-group" = aws_cloudwatch_log_group.ui.name ## The name of the log group to put the task on
+            "awslogs-group" = aws_cloudwatch_log_group.worker.name ## The name of the log group to put the task on
             "awslogs-region" = var.aws_region
-            "awslogs-stream-prefix" = "ui"
+            "awslogs-stream-prefix" = "worker"
 
         }}
     }])
