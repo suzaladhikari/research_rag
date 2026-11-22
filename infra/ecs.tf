@@ -18,6 +18,11 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
 
 resource "aws_ecs_task_definition" "ui" {
     family = "research-rag-ui"
+    network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
+    requires_compatibilities = ["FARGATE"] ## This task must be compatible with Fargate
+
+    cpu = "256"  ## 0.25 vCPU 
+    memory = "512" ## 512 MiB 
+
     
-  
 }
