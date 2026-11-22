@@ -50,6 +50,36 @@ resource "aws_ecs_task_definition" "ui" {
     cpu = "256"  ## 0.25 vCPU 
     memory = "512" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
+    task_role_arn = aws_iam_role.app_task.arn 
+
+    container_definitions = jsonencode([{
+        name = "worker-conatiner" ## Name of the container after the conatiner is created for the ecs 
+        image = "${aws_ecr_repository.services["worker"].repository_url}:latest" ## This is the image that will run 
+            ## adding the logo configuraiton 
+        logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+            "awslogs-group" = aws_cloudwatch_log_group.worker.name ## The name of the log group to put the task on
+            "awslogs-region" = var.aws_region
+            "awslogs-stream-prefix" = "worker"
+
+        }}
+    }])
+
+}
+
+## Creating cloudlogs for worker 
+resource "aws_cloudwatch_log_group" "worker" {
+  name = "research-rag-worker"
+  retention_in_days = 7
+}
+resource "aws_ecs_task_definition" "worker" {
+    family = "research-rag-worker"
+    network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
+    requires_compatibilities = ["FARGATE"] ## This task must be compatible with Fargate
+    cpu = "256"  ## 0.25 vCPU 
+    memory = "512" ## 512 MiB 
+    execution_role_arn = aws_iam_role.ecs_execution.arn
 
     container_definitions = jsonencode([{
         name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
@@ -66,10 +96,4 @@ resource "aws_ecs_task_definition" "ui" {
         }}
     }])
 
-}
-
-## Creating cloudlogs for worker 
-resource "aws_cloudwatch_log_group" "worker" {
-  name = "research-rag-worker"
-  retention_in_days = 7
 }
