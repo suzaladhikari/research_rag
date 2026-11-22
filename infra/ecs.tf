@@ -37,6 +37,12 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
 
 }
 
+### Creating the cloudwatch logs for the ui 
+resource "aws_cloudwatch_log_group" "ui" {
+  name = "research-rag-ui"
+  retention_in_days = 7
+}
+
 resource "aws_ecs_task_definition" "ui" {
     family = "research-rag-ui"
     network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
