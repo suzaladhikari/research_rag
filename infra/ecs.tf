@@ -67,3 +67,9 @@ resource "aws_ecs_task_definition" "ui" {
     }])
 
 }
+
+## Creating cloudlogs for worker 
+resource "aws_cloudwatch_log_group" "worker" {
+  name = "research-rag-worker"
+  retention_in_days = 7
+}
