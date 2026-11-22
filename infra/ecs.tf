@@ -20,12 +20,13 @@ resource "aws_ecs_task_definition" "ui" {
     family = "research-rag-ui"
     network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
     requires_compatibilities = ["FARGATE"] ## This task must be compatible with Fargate
-
     cpu = "256"  ## 0.25 vCPU 
     memory = "512" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
+
     container_definitions = jsonencode({
         name = "ui-conatiner" ## Name of the container after the conatiner is created for the ecs 
         image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
+        portMappings = [{containerPort = 8501, protocol = "tcp"}]
     })
 }
