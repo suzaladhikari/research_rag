@@ -1,3 +1,11 @@
+### Defining the cloud logs 
+### Here creating an individual cloud logs for each service 
+
+resource "aws_cloudwatch_log_group" "api" {
+  name = "/ecs/research-rag-api"
+  retention_in_days = 7
+}
+
 ### Task definition is all about the settings for ecs to run the ecr images
 resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for the api 
     family = "research-rag-api" ## Name of the task 
