@@ -28,5 +28,9 @@ resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.research_rag.arn  ## Which load balancer does it belong to 
   port = 80 ## Which port does it take the information on 
   protocol = "HTTP" ## Through which protocol 
-  
+
+  default_action { ## What to do when the alb gives the load
+    type = "forward" ## Forward it to 
+    target_group_arn = aws_lb_target_group.ui.arn 
+  }
 }
