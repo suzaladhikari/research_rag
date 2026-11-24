@@ -118,5 +118,11 @@ resource "aws_ecs_service" "api" {
 
 resource "aws_ecs_service" "ui" {
     name = "research-rag-ui" ## This will be the research rag ui 
-    cluster = aws_ecs_cluster
+    cluster = aws_ecs_cluster.family_cluster.arn 
+    task_definition = aws_ecs_task_definition.ui.arn 
+    launch_type = "FARGATE"
+    desired_count = 1
+
+    
+
 }
