@@ -127,5 +127,7 @@ resource "aws_ecs_service" "ui" {
       security_groups = [aws_security_group.ui.id]
     }
 
-
+}
+resource "aws_ecs_service" "worker" {
+  
 }
