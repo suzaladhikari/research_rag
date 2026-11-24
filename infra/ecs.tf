@@ -108,5 +108,10 @@ resource "aws_ecs_service" "api" {
     task_definition = aws_ecs_task_definition.api.arn ## Which task definition
     launch_type = "FARGATE" ## Uses fargate to launch the 
     desired_count = 1
-    
+
+    ## Setting up the network configuration 
+    network_configuration {
+      subnets = aws_subnet.private[0].id ## Subnet it belongs to 
+      security_groups = [aws_security_group.api.id]
+    }
 }
