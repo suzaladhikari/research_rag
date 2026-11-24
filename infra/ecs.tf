@@ -122,7 +122,10 @@ resource "aws_ecs_service" "ui" {
     task_definition = aws_ecs_task_definition.ui.arn 
     launch_type = "FARGATE"
     desired_count = 1
+    network_configuration {
+      subnets = [aws_subnet.private[0].id]
+      security_groups = [aws_security_group.ui.id]
+    }
 
-    
 
 }
