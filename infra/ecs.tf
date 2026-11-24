@@ -97,3 +97,16 @@ resource "aws_ecs_task_definition" "worker" {
     }])
 
 }
+
+resource "aws_ecs_cluster" "family_cluster" {
+    name = "research-rag" ## Name of the cluster thats going to be created 
+}
+
+resource "aws_ecs_service" "api" {
+    name = "research-rag-api" ## Name of the service that controlls the api conatiner once created 
+    cluster = aws_ecs_cluster.family_cluster.arn ## Which cluster does the service belong to 
+    task_definition = aws_ecs_task_definition.api.arn ## Which task definition
+    launch_type = "FARGATE" ## Uses fargate to launch the 
+    desired_count = 1
+    
+}
