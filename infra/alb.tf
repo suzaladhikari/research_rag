@@ -34,3 +34,7 @@ resource "aws_lb_listener" "http" {
     target_group_arn = aws_lb_target_group.ui.arn 
   }
 }
+
+output "alb_dns_name" {
+  value = aws_lb.research_rag.dns_name
+}
