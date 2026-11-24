@@ -129,5 +129,14 @@ resource "aws_ecs_service" "ui" {
 
 }
 resource "aws_ecs_service" "worker" {
-  
+    name = "research-rag-worker" ## This will be the research rag ui 
+    cluster = aws_ecs_cluster.family_cluster.arn 
+    task_definition = aws_ecs_task_definition.worker.arn 
+    launch_type = "FARGATE"
+    desired_count = 1
+    network_configuration {
+      subnets = [aws_subnet.private[0].id]
+      security_groups = [aws_security_group.worker.id]
+    }
+
 }
