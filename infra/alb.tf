@@ -12,7 +12,12 @@ resource "aws_lb" "research_rag" {
 ### Since alb talks directly with the ui we are creating a connection directly to theui 
 resource "aws_lb_target_group" "ui" {
   name = "research-rag-ui" ## Name of the target group in AWS
-  port = 8501 
-  protocol = "HTTP"
-  
+  port = 8501  ##Sends the request through port 8501
+  protocol = "HTTP" ## Using http protocol
+  vpc_id = aws_vpc.main.id  ##Belongs to which vpc 
+  target_type = "ip"
+  health_check { 
+    path = "/_stcore/health"
+    matcher= "200"
+  }
 }
