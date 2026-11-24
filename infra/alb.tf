@@ -25,5 +25,8 @@ resource "aws_lb_target_group" "ui" {
 ###Here health check is done to make sure that the task is up and running, the port 8501 is not blocked, if such thing happens then the check fails. A 200 score means Streamlit is up and reachable from ALB. 
 
 resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_lb.research_rag.arn  ## Which load balancer does it belong to 
+  port = 80 ## Which port does it take the information on 
+  protocol = "HTTP" ## Through which protocol 
   
 }
