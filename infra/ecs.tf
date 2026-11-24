@@ -97,7 +97,7 @@ resource "aws_ecs_task_definition" "worker" {
     }])
 
 }
-
+### Creating cluster to store the task and services
 resource "aws_ecs_cluster" "family_cluster" {
     name = "research-rag" ## Name of the cluster thats going to be created 
 }
@@ -111,7 +111,12 @@ resource "aws_ecs_service" "api" {
 
     ## Setting up the network configuration 
     network_configuration {
-      subnets = aws_subnet.private[0].id ## Subnet it belongs to 
+      subnets = [aws_subnet.private[0].id]## Subnet it belongs to 
       security_groups = [aws_security_group.api.id]
     }
+}
+
+resource "aws_ecs_service" "ui" {
+    name = "research-rag-ui" ## This will be the research rag ui 
+    cluster = aws_ecs_cluster
 }
