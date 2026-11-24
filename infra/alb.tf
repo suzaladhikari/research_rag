@@ -21,3 +21,9 @@ resource "aws_lb_target_group" "ui" {
     matcher= "200"
   }
 }
+
+###Here health check is done to make sure that the task is up and running, the port 8501 is not blocked, if such thing happens then the check fails. A 200 score means Streamlit is up and reachable from ALB. 
+
+resource "aws_lb_listener" "http" {
+  
+}
