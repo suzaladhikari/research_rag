@@ -56,3 +56,8 @@ resource "aws_iam_role_attachment" "ecs_execution" { ## What kind of permission 
     policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 } ## We used aws_iam_role_attachment because the ecs execution already exists 
 
+
+resource "aws_ecs_cluster" "family_cluster" {
+
+  
+}
