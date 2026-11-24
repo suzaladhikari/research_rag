@@ -126,10 +126,10 @@ resource "aws_ecs_service" "ui" {
       subnets = [aws_subnet.private[0].id]
       security_groups = [aws_security_group.ui.id]
     }
-    load_balancer {
+    load_balancer { ### Registers each running UI task's private IP and port in the aws_lb_target_group.ui
       target_group_arn = aws_lb_target_group.ui.arn 
       container_name = "ui-conatiner"
-      port = 8501 
+      container_port = 8501 
     }
 
 }
