@@ -3,3 +3,11 @@ on:
     push: 
         branches: ['main']
 
+jobs:
+    check:
+        runs-on: ubuntu-latest ## Tells Github to run the job on a GitHub-hosted Ubuntu runner 
+        steps: ## Steps to execute in order 
+            - uses: actions/checkout@v4 
+            - uses: actions/setup-python@v5 
+            with:
+                python-version: "3.11"
