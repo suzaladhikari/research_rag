@@ -1,0 +1,5 @@
+name: "CI" ## Name of the workflow is CI 
+on: 
+    push: 
+        branches: ['main']
+
