@@ -7,5 +7,9 @@ from backend.app.worker import process_file
 
 
 ### Setting up the mocked varibales 
-
+BUCKET = "test_bucket"
+FILE_ID = "abc-123"
+KEY = f"uploads/{FILE_ID}/sample.pdf"
+CHUNKS = ["chunk one", "chunk two"]
+VECTORS = [[0.1] * 384, [0.2] * 384]
 
