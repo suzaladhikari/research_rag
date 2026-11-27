@@ -28,3 +28,12 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
 
     conn = MagicMock() ## fake data base connection 
     conn.cursor.return_value.__enter__.return_value = cur ## Gives the process file the fake connection when it enters with this " connection.cursor()"
+
+
+    ## Fake register to replace register_into_databse function in original worker
+
+    register = MagicMock() ## This imitates the register_into_database function 
+    ns = MagicMock()
+    ns.s3, ns.cur, ns.register = s3,cur, register 
+
+    return ns 
