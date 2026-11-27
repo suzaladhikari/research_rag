@@ -1,4 +1,4 @@
-from hello_ci import greet
+from hello_ci import hello_ci
 
 def test_greet():
-    assert greet("Sujal") == "Hello, Sujal!"
+    assert hello_ci("Sujal") == "Hello, Sujal!"
