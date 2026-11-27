@@ -11,6 +11,6 @@ jobs:
             - uses: actions/setup-python@v5  ## Instiall python version 
               with:
                 python-version: "3.11"
-
+            - run: pip install pytest
             - name: Run tests ## What to do 
               run: pytest ## Running the script 
