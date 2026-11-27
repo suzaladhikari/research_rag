@@ -1,16 +1,16 @@
-name: "CI" ## Name of the workflow is CI 
+name: "CI" ## Name of the workflow is CI meaning it checks the code 
 on: 
     push: 
-        branches: ['main']
+        branches: ['main'] ## every push to main starts a new workflow run.
 
 jobs:
     check:
         runs-on: ubuntu-latest ## Tells Github to run the job on a GitHub-hosted Ubuntu runner 
         steps: ## Steps to execute in order 
-            - uses: actions/checkout@v4 ## Download the repo's files onto the temproary Ubunto machine running the CI job and checks out the commit that triggeredit. 
-            - uses: actions/setup-python@v5 
-            with:
+            - uses: actions/checkout@v4 ## It fetches the repo and cehcks out the revision for taht worflow run into runner's workspace 
+            - uses: actions/setup-python@v5  ## Instiall python version 
+              with:
                 python-version: "3.11"
 
-            - name: Run the Script 
-            run: python hello_ci.py
+            - name: Run the Script  ## What to do 
+              run: python hello_ci.py ## Running the script 
