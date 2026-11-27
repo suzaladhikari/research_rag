@@ -17,7 +17,7 @@ VECTORS = [[0.1] * 384, [0.2] * 384]
 @pytest.fixture
 def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function when a test asks for it 
     s3 = MagicMock()
-    def fake_download(bucket, key, path):
+    def fake_download(bucket, key, path): ## this is the mocking of the download file 
         with open(path, "wb") as f: 
             f.write(b"fake pdf bytes")
     s3.download_file.side_effect = fake_download ## when ever some one calls the download file 
@@ -46,3 +46,11 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
+
+
+### Test 1 : 
+
+def test_downloads_from_correct_bucket_and_key(mocks):
+    process_file(BUCKET, KEY)
+    args = mocks.s3.download_file.call_args.args ## List of all the arguments passed while calling the download function 
+
