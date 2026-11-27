@@ -20,4 +20,8 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
         with open(path, "wb") as f: 
             f.write(b"fake pdf bytes")
     s3.download_file.side_effect = fake_download ## when ever some one calls the download file 
-    
+
+
+    ## Creating a fake database connection cursor 
+    cur = MagicMock()
+    cur.fetchone.return_value = ("sample.pdf", )
