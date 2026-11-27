@@ -53,4 +53,6 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
 def test_downloads_from_correct_bucket_and_key(mocks):
     process_file(BUCKET, KEY)
     args = mocks.s3.download_file.call_args.args ## List of all the arguments passed while calling the download function 
-
+    assert args[0] == BUCKET
+    assert args[1] == KEY 
+    
