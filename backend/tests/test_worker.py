@@ -38,7 +38,7 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
 
     monkeypatch.setattr(worker, "s3", s3)
     ## Here worker.s3 = s3, what it does is when the process file runs the s3 client , the s3.download_file() gets called in the test file, which runs the fake downalod and writes the dummy bites and the original s3 gets restored 
-    
+    monkeypatch.setattr(worker, "connection", conn) ## So when worker.connection runs in the process_file, worker.connection is called, which in test file creates the fake connection to the worker which is done by veribale conn
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
