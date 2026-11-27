@@ -3,6 +3,7 @@
 
 from unittest.mock import MagicMock ## Mocking the AWS by fake s3 and sqs services
 import pytest ## To test each function
+from backend.app import worker ## Impprted a file 
 from backend.app.worker import process_file
 
 
@@ -34,6 +35,10 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
 
     register = MagicMock() ## This imitates the register_into_database function 
     ns = MagicMock()
+
+    monkeypatch.setattr(worker, "s3", s3)
+    ## Here worker.s3 = s3, what it does is when the process file runs the s3 client , the s3.download_file() gets called in the test file, which runs the fake downalod and writes the dummy bites and the original s3 gets restored 
+    
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
