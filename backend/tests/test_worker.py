@@ -41,6 +41,8 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     monkeypatch.setattr(worker, "connection", conn) ## So when worker.connection runs in the process_file, worker.connection is called, which in test file creates the fake connection to the worker which is done by veribale conn
     monkeypatch.setattr(worker, "extract_text" , MagicMock(return_value = "some text " * 50 )) ## instead of running the worker.extract_text and its output this returns the random text which fulfills the job of the orignal worker.extract_test i.e to return the text from the pdf 
     monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = CHUNKS)) ## Return chunks by doing the same job that the worker.chunk_text does 
+    monkeypatch.setattr(worker, "vectorize_chunks", MagicMock(return_value = VECTORS)) ##Return the vectors 
+    monkeypatch.setattr(worker, "register_into_database", MagicMock(return_value = register )) ## register gets called whenever the worker.regsiter_into_database gets called.
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
