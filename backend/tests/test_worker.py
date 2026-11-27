@@ -22,6 +22,9 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     s3.download_file.side_effect = fake_download ## when ever some one calls the download file 
 
 
-    ## Creating a fake database connection cursor 
-    cur = MagicMock()
-    cur.fetchone.return_value = ("sample.pdf", )
+    ## 
+    cur = MagicMock() ### Fake database cursor
+    cur.fetchone.return_value = ("sample.pdf", ) ## Simulate finding a database row whose file_name is sample_pdf. Mocking the cursor in process file which does the same operation where the file_name is different 
+
+    conn = MagicMock() ## fake data base connection 
+    conn.cursor.return_value.__enter__.return_value = cur ## Gives the process file the fake connection when it enters with this " connection.cursor()"
