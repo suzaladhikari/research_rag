@@ -39,6 +39,8 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     monkeypatch.setattr(worker, "s3", s3)
     ## Here worker.s3 = s3, what it does is when the process file runs the s3 client , the s3.download_file() gets called in the test file, which runs the fake downalod and writes the dummy bites and the original s3 gets restored 
     monkeypatch.setattr(worker, "connection", conn) ## So when worker.connection runs in the process_file, worker.connection is called, which in test file creates the fake connection to the worker which is done by veribale conn
+    monkeypatch.setattr(worker, "extract_text" , MagicMock(return_value = "some text " * 50 )) ## instead of running the worker.extract_text and its output this returns the random text which fulfills the job of the orignal worker.extract_test i.e to return the text from the pdf 
+    monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = CHUNKS)) ## Return chunks by doing the same job that the worker.chunk_text does 
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
