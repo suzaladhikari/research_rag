@@ -12,5 +12,5 @@ jobs:
               with:
                 python-version: "3.11"
 
-            - name: Run the Script  ## What to do 
-              run: python hello_ci.py ## Running the script 
+            - name: Run tests ## What to do 
+              run: pytest ## Running the script 

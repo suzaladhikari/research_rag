@@ -1,1 +1,2 @@
-print("HEY THERE THIS IS JUST THE CI/CD SETUP")
+def hello_ci(name):
+    return f"Hello, {name}!"
