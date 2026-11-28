@@ -83,3 +83,7 @@ def test_what_if_s3_bucket_returns_none(mocks):
     with pytest.raises(HTTPException):
         process_file(BUCKET, KEY)
     mocks.register.asser_not_called()
+
+## Test 5: Checking if the extract_text, chunk_text, vectorize_chunks, returns None, does the process file run and register into the database or not 
+def test_empty_text_register_nothing(mocks, monkeypatch):
+    monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = []))
