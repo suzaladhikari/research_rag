@@ -5,6 +5,7 @@ from unittest.mock import MagicMock ## Mocking the AWS by fake s3 and sqs servic
 import pytest ## To test each function
 from backend.app import worker ## Impprted a file 
 from backend.app.worker import process_file
+from fastapi import HTTPException
 
 
 ### Setting up the mocked varibales 
@@ -78,4 +79,7 @@ def test_process_file_notifies_s3_failure(mocks):
 
 ## Test 4: what if there is no file id in the given s3 bucket or what if the s3.bucket returns None 
 def test_what_if_s3_bucket_returns_none(mocks):
-    
+    mocks.download_file.side_effect = None
+    with pytest.raises(HTTPException):
+        process_file(BUCKET, KEY)
+    mocks.register.asser_not_called()
