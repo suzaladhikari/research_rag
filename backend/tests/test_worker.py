@@ -48,11 +48,19 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     return ns 
 
 
-### Test 1 : 
+### Test 1 : Checking if the s3.downloadfile are in order and match the bucket and the key we passed
 
 def test_downloads_from_correct_bucket_and_key(mocks):
     process_file(BUCKET, KEY)
     args = mocks.s3.download_file.call_args.args ## List of all the arguments passed while calling the download function 
-    assert args[0] == BUCKET
-    assert args[1] == KEY 
-    
+    assert args[0] == BUCKET ## Just to make sure that the first argument is the bucket 
+    assert args[1] == KEY  ## The second argument is the key 
+
+
+### Test 2: Asking process_file() does it hand the right data to register_into_database()
+
+def what_work_gives_to_register_into_database(mocks):
+    worker.register_into_database(CHUNKS,VECTORS,FILE_ID,"sample.pdf")
+    args = mocks.register.call_args.args ## List of paramers passed into the register_into_database
+    assert args[0] == CHUNKS
+    assert args
