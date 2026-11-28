@@ -71,4 +71,4 @@ def test_what_work_gives_to_register_into_database(mocks):
 
 ### Test 3 : Checking if the process_file notifies if the s3 fails to download the file 
 def test_process_file_notifies_s3_failure(mocks):
-    
+    mocks.download_file.side_effect = Exception("Boom!")
