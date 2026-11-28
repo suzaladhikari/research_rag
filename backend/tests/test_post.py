@@ -3,8 +3,6 @@
 from unittest.mock import MagicMock , patch
 import pytest 
 
-BUCKET = "test_bucket"
-FILE_NAME = "abc-123"
 
 def testin_router_valid_upload(monkeypatch):
     ## Overwriting an environment variable for the sake of the single test. 
