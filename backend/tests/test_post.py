@@ -16,3 +16,4 @@ def testin_router_valid_upload(monkeypatch):
 
     ### Temporarily replacing the real object which might be needed while doing the real test 
     with (patch("psycopg2.connect") as connect, patch("pgvector.psycopg2.register_vector"), patch("boto3.client") as boto_client, patch("google.genai.Client"), patch("sentence_transformers.SentenceTransformer")):
+        from backend.app.routes import post ## Since all the imports needed to import routes are temporarily replaced and patched, we can import post
