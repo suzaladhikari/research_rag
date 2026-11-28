@@ -60,7 +60,10 @@ def test_downloads_from_correct_bucket_and_key(mocks):
 ### Test 2: Asking process_file() does it hand the right data to register_into_database()
 
 def what_work_gives_to_register_into_database(mocks):
-    worker.register_into_database(CHUNKS,VECTORS,FILE_ID,"sample.pdf")
+    mocks.cur.fetchone.return_value = ("original-paper.pdf",)
+    process_file(BUCKET, KEY)
     args = mocks.register.call_args.args ## List of paramers passed into the register_into_database
     assert args[0] == CHUNKS
-    assert args
+    assert args[1] == VECTORS
+    assert args[2] == FILE_ID
+    assert args[3] == "original-paper.pdf"
