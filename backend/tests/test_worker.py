@@ -89,3 +89,5 @@ def test_empty_text_register_nothing(mocks, monkeypatch):
     monkeypatch.setattr(worker, "extract_text" , MagicMock(return_value = ""))
     monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = []))
     monkeypatch.setattr(worker, "vectorize_chunks", MagicMock(return_value = []))
+    process_file(BUCKET, CHUNKS) ## Running hte process file with the empty text, chunk, and vectorized chunks
+    mocks.register.assert_not_called() ## Error if it gets called since there is nothing ! 
