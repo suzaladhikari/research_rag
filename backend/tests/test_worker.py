@@ -43,7 +43,7 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     monkeypatch.setattr(worker, "extract_text" , MagicMock(return_value = "some text " * 50 )) ## instead of running the worker.extract_text and its output this returns the random text which fulfills the job of the orignal worker.extract_test i.e to return the text from the pdf 
     monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = CHUNKS)) ## Return chunks by doing the same job that the worker.chunk_text does 
     monkeypatch.setattr(worker, "vectorize_chunks", MagicMock(return_value = VECTORS)) ##Return the vectors 
-    monkeypatch.setattr(worker, "register_into_database", MagicMock(return_value = register )) ## register gets called whenever the worker.regsiter_into_database gets called.
+    monkeypatch.setattr(worker, "register_into_database", register) ## register gets called whenever the worker.regsiter_into_database gets called.
     ns.s3, ns.cur, ns.register = s3,cur, register 
 
     return ns 
@@ -72,14 +72,14 @@ def test_what_work_gives_to_register_into_database(mocks):
 
 ### Test 3 : Checking if the process_file notifies if the s3 fails to download the file 
 def test_process_file_notifies_s3_failure(mocks):
-    mocks.download_file.side_effect = Exception("Boom!")
+    mocks.s3.download_file.side_effect = Exception("Boom!")
     with pytest.raises(Exception, "Boom!"):  ###Exception check 
         process_file(BUCKET, KEY) ## Checks if the process file fails or not 
     mocks.register.assert_not_called()  ## If the worker calls the register_into_databse then the given featuer fails 
 
-## Test 4: what if there is no file id in the given s3 bucket or what if the s3.bucket returns None 
+## Test 4: what if there is no such file_id and the databse returns None
 def test_what_if_s3_bucket_returns_none(mocks):
-    mocks.download_file.side_effect = None
+    mocks.cur.fetchone.return_value = None 
     with pytest.raises(HTTPException):
         process_file(BUCKET, KEY)
     mocks.register.asser_not_called()
@@ -89,5 +89,5 @@ def test_empty_text_register_nothing(mocks, monkeypatch):
     monkeypatch.setattr(worker, "extract_text" , MagicMock(return_value = ""))
     monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = []))
     monkeypatch.setattr(worker, "vectorize_chunks", MagicMock(return_value = []))
-    process_file(BUCKET, CHUNKS) ## Running hte process file with the empty text, chunk, and vectorized chunks
+    process_file(BUCKET, KEY) ## Running hte process file with the empty text, chunk, and vectorized chunks
     mocks.register.assert_not_called() ## Error if it gets called since there is nothing ! 
