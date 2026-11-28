@@ -59,11 +59,16 @@ def test_downloads_from_correct_bucket_and_key(mocks):
 
 ### Test 2: Asking process_file() does it hand the right data to register_into_database()
 
-def what_work_gives_to_register_into_database(mocks):
+def test_what_work_gives_to_register_into_database(mocks):
     mocks.cur.fetchone.return_value = ("original-paper.pdf",)
-    process_file(BUCKET, KEY)
+    process_file(BUCKET, KEY) ## The functions that the process file will use has already been replaced by the temporary mocking features created in mocks function
     args = mocks.register.call_args.args ## List of paramers passed into the register_into_database
     assert args[0] == CHUNKS
     assert args[1] == VECTORS
     assert args[2] == FILE_ID
     assert args[3] == "original-paper.pdf"
+
+
+### Test 3 : Checking if the process_file notifies if the s3 fails to download the file 
+def test_process_file_notifies_s3_failure(mocks):
+    
