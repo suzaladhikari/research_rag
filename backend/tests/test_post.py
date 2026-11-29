@@ -1,10 +1,13 @@
-## This is the testing file that tests the posting router 
+### While patching always ask the following questions: 
+### 1. What does it touch outside itself? Patch those things 
+### 2. What decisions does it make ? Test those. 
 
 from unittest.mock import MagicMock , patch
 import pytest 
+import importlib
 
-
-def testin_router_valid_upload(monkeypatch):
+@pytest.fixture 
+def testin_router_valid_upload(monkeypatch): ## Fresh fakes for every test 
     ## Overwriting an environment variable for the sake of the single test. 
     ### These all are imported when the main file runs so !
     monkeypatch.setenv("DATABASE_URL", "postgresql://test") ## Overriding the database url 
@@ -14,4 +17,7 @@ def testin_router_valid_upload(monkeypatch):
 
     ### Temporarily replacing the real object which might be needed while doing the real test 
     with (patch("psycopg2.connect") as connect, patch("pgvector.psycopg2.register_vector"), patch("boto3.client") as boto_client, patch("google.genai.Client"), patch("sentence_transformers.SentenceTransformer")):
-        from backend.app.routes import post ## Since all the imports needed to import routes are temporarily replaced and patched, we can import post
+        module = importlib.import_module("backend.app.routes.post") 
+
+    db = connect.return_value 
+
