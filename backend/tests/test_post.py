@@ -2,7 +2,7 @@
 ### 1. What does it touch outside itself? Patch those things 
 ### 2. What decisions does it make ? Test those. 
 
-from unittest.mock import MagicMock , patch
+from unittest.mock import MagicMock , patch, AsyncMock
 import pytest 
 import importlib
 
@@ -31,4 +31,5 @@ def post(monkeypatch): ## Fresh fakes for every test
 ### Instead of running the validate file it fakes it so that we can actually test what we want 
 
 @pytest.fixture 
-def upload(post, monkeypatch)
+def upload(post, monkeypatch):
+    monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
