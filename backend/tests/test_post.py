@@ -24,7 +24,6 @@ def post(monkeypatch): ## Fresh fakes for every test
         importlib.reload(module) ## Instaed of the real function the mock is stored
         yield module
 
-    db = connect.return_value 
 
 
 ### Helper 2: Validate file outcome 
@@ -33,3 +32,15 @@ def post(monkeypatch): ## Fresh fakes for every test
 @pytest.fixture 
 def upload(post, monkeypatch):
     monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
+    file = MagicMock()
+    file.filename = "../../evil/report.pdf"
+    return file 
+
+
+
+### Running the tests: 
+
+### Test 1:  
+@pytest.mark.asyncio 
+async def test_upload_success(post, cur, upload):
+    
