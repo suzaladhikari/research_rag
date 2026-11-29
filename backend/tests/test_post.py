@@ -6,6 +6,9 @@ from unittest.mock import MagicMock , patch
 import pytest 
 import importlib
 
+
+## Helpers : 
+### Helper 1: Fresh fake module on every single run 
 @pytest.fixture 
 def post(monkeypatch): ## Fresh fakes for every test 
     ## Overwriting an environment variable for the sake of the single test. 
@@ -24,8 +27,8 @@ def post(monkeypatch): ## Fresh fakes for every test
     db = connect.return_value 
 
 
-### Example of returning the value from the fake patched model 
-@pytest.fixture
+### Helper 2: Validate file outcome 
+### Instead of running the validate file it fakes it so that we can actually test what we want 
 
-def cur(post):
-    return post.connection.cursor.return_value.__enter__.return_value
+@pytest.fixture 
+def upload(post, monkeypatch)
