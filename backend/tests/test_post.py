@@ -101,7 +101,7 @@ async def test_db_insert_fails(post, cur, upload): ##What if the test db insert 
 ### Unhappy test 2: What if s3 fails to put the object 
 
 @pytest.mark.asyncio
-async def test_failed_s3_put_object(post,upload):
+async def test_failed_s3_put_object(post,cur,upload):
     post.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject")
 
     with pytest.raises(HTTPException) as exc:
@@ -112,4 +112,6 @@ async def test_failed_s3_put_object(post,upload):
     assert exc.value.status_code == 500
 
     assert "S3 upload failed" in exc.value.detail
-    
+
+    delete_sql, delete_params = cur.execute.call_args[0]
+    assert "DELETE FROM documents" in delete_sql
