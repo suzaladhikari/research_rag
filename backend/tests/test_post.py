@@ -132,3 +132,10 @@ async def test_failed_non_client_error(post, cur, upload):
 
     assert exc.value.status_code == 500
     assert "S3 upload fails" in exc.value.detail
+
+
+    ### The whole process should first insert the document and if not done then it should also remove the document
+
+    sqls = [c[0][0] for c in cur.execute.call_args_list]
+    assert "INSERT INTO documents" in sqls[0]
+    assert "DELETE FROM documents" in sqls[1]
