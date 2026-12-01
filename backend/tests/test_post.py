@@ -5,7 +5,7 @@
 from unittest.mock import MagicMock , patch, AsyncMock
 import pytest 
 import importlib
-
+import uuid
 
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
@@ -45,4 +45,6 @@ def upload(post, monkeypatch):
 async def test_upload_success(post, cur, upload): ## Mocking the posting router
     await post.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
     post.validate.assert_awaited_once_with(upload) ## The fkae validate_file has to hand back two things in a tuple
+    upload.filename = "report.pdf"
+    file_id = str(uuid.uuid4)
     
