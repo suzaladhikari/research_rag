@@ -4,6 +4,7 @@
 
 from unittest.mock import MagicMock , patch, AsyncMock
 import pytest 
+from fastapi import HTTPException
 import importlib
 import uuid
 
@@ -80,4 +81,10 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 
 @pytest.mark.asyncio
 
-async def test_db_insert_fails(post, cur, upload): ##
+async def test_db_insert_fails(post, cur, upload): ##What if the test db insert fails
+    cur.execute.side_effect = Exception("db down") ## For now setting up the fake return to be an execption error of db down message 
+
+    with pytest.raises(HTTPException) as exc: 
+        await post.posting_router(upload) ## Wait on weather it throws an error or not 
+
+    
