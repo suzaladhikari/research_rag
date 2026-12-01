@@ -127,4 +127,6 @@ async def test_failed_s3_put_object(post,cur,upload):
 
 @pytest.mark.asyncio
 async def test_failed_non_client_error(post, cur, upload): 
-    
+    post.s3.put_object.side_effect = EndpointConnectionError(endpoint_url="http://s3")
+    with pytest.raises(EndpointConnectionError) as exc:
+        post.posting_router(upload)
