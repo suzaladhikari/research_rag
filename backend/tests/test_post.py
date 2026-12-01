@@ -32,6 +32,7 @@ def post(monkeypatch): ## Fresh fakes for every test
 @pytest.fixture ## It is all about setup and reusse 
 def upload(post, monkeypatch):
     monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
+    monkeypatch.setattr(post.uuid, "uuid4", lambda: "abc-123")
     file = MagicMock()
     file.filename = "../../evil/report.pdf"
     return file 
@@ -46,5 +47,10 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
     await post.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
     post.validate.assert_awaited_once_with(upload) ## The fkae validate_file has to hand back two things in a tuple
     upload.filename = "report.pdf"
-    file_id = str(uuid.uuid4)
-    
+    ## Patching the file id 
+    patch.object(post.uuid, "uuid4", return_value = "abc-123") ## Patches and replaces the value with abc-123
+
+    ## Now our post.key will be f"uploads/report.pdf/abc-123"
+
+
+
