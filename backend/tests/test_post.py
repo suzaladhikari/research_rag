@@ -123,10 +123,12 @@ async def test_failed_s3_put_object(post,cur,upload):
     assert post.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
 
 
-## Unhappy test 3: WHat if the s3 failis with other error than the Client error 
-
+## Unhappy test 3:Check for the botocore errors 
 @pytest.mark.asyncio
 async def test_failed_non_client_error(post, cur, upload): 
     post.s3.put_object.side_effect = EndpointConnectionError(endpoint_url="http://s3")
-    with pytest.raises(EndpointConnectionError) as exc:
-        post.posting_router(upload)
+    with pytest.raises(HTTPException) as exc:
+        await post.posting_router(upload)
+
+    assert exc.value.status_code == 500
+    assert "S3 upload fails" in exc.value.detail
