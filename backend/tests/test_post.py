@@ -73,5 +73,11 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 
 
 
+### Unhappy path test: 
+### Meaning teesting what goes wrong 
 
+### Unhappy test 1: What happens if the db fails like inserting into the document database fails 
 
+@pytest.mark.asyncio
+
+async def test_db_insert_fails(post, cur, upload): ##
