@@ -45,12 +45,15 @@ def upload(post, monkeypatch):
 @pytest.mark.asyncio ## Creates the test function for the async and await tasks !
 async def test_upload_success(post, cur, upload): ## Mocking the posting router
     await post.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
-    post.validate.assert_awaited_once_with(upload) ## The fkae validate_file has to hand back two things in a tuple
-    upload.filename = "report.pdf"
-    ## Patching the file id 
-    patch.object(post.uuid, "uuid4", return_value = "abc-123") ## Patches and replaces the value with abc-123
 
-    ## Now our post.key will be f"uploads/report.pdf/abc-123"
+    ## Test 0: Did the function actually call validate_file ,a nd di it pass in the upload file I gave it?
+    post.validate_file.assert_awaited_once_with(upload) ## If it fails it raises, assertion error 
+
+    ### Test1: 
+
+    sql,params = cur.execute.call_args[0] ## What was executed while inserting the documents into the table 
+    assert "INSERT INTO documents" in sql ## Is  the sql command 
+    assert params == ("abc-123", "report.pdf", "uploaded") ## Are the parameters that are getting inserted are the same vairablaes ? 
 
 
 
