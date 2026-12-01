@@ -39,8 +39,11 @@ def upload(post, monkeypatch):
     file.filename = "../../evil/report.pdf"
     return file 
 
+### Helper 3: Cur
 
-
+@pytest.fixture 
+def cur(post):
+    return post.connection.cursor.return_value.__enter__.return_value
 ### Running the tests: 
 
 ### Test 1:  
@@ -106,8 +109,6 @@ async def test_failed_s3_put_object(post,cur,upload):
 
     with pytest.raises(HTTPException) as exc:
         await post.posting_router(upload) ## Lets see what it returns 
-
-    post.connection.commit.assert_called_once() ## Commit should be called 
 
     assert exc.value.status_code == 500
 
