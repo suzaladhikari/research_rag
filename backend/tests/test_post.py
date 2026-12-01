@@ -55,5 +55,11 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
     assert "INSERT INTO documents" in sql ## Is  the sql command 
     assert params == ("abc-123", "report.pdf", "uploaded") ## Are the parameters that are getting inserted are the same vairablaes ? 
 
+    ## Making sure that the connection commit is called once 
+
+    post.connection.commit.assert_called_once() ## If yes then no returns 
+    post.connection.rollback.assert_not_called() ## Making sure that the rollback is not called
+    
+
 
 
