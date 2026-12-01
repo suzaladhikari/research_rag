@@ -63,8 +63,14 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 
     ### Test3 : put object is called once with the following details 
     post.s3.put_object.assert_called_once_with(
-        
+            Bucket = post.BUCKET_NAME,  ##Name of the bucket
+            Key = "uploads/abc-123/report.pdf", 
+            Body = b"data", 
+            ContentType = "application/pdf"
     )
+
+    ## If everything goes as per the setting then the test is passed 
+
 
 
 
