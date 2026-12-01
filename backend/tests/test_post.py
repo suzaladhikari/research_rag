@@ -85,13 +85,15 @@ async def test_db_insert_fails(post, cur, upload): ##What if the test db insert 
     cur.execute.side_effect = Exception("db down") ## For now setting up the fake return to be an execption error of db down message 
 
     with pytest.raises(HTTPException) as exc: 
-        await post.posting_router(upload) ## Wait on weather it throws an error or not 
+        await post.posting_router(upload) ## Wait and see what does post.posting router do and the executed otuput should be an error 
 
-    ## Check 1: Right error
+    ## Check 1: Right error check. If the code is 500
     assert exc.value.status_code == 500 ## Make sure the return code is 500 
-    ## Check 2: Right detail 
+    ## Check 2: Right detail check. If the text inside is the text that you wanted
     assert exc.value.detail == "Saving the document failed" ## What text should it be replying 
 
     ## Check 3: 
-    post.connection.rollback.assert_called_once() ## Undone 
+    post.connection.rollback.assert_called_once() ## Rollback should be called atleast 
+    post.s3.put_object.assert_not_called() ## It shouldnot be called 
+
     
