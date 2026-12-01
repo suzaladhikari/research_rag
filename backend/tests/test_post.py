@@ -116,4 +116,4 @@ async def test_failed_s3_put_object(post,cur,upload):
     delete_sql, delete_params = cur.execute.call_args[0]
     assert "DELETE FROM documents" in delete_sql
     assert delete_params == ("abc-123", ) ## The follwoing tuple should be deleted 
-    
+    assert post.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
