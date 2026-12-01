@@ -29,7 +29,7 @@ def post(monkeypatch): ## Fresh fakes for every test
 ### Helper 2: Validate file outcome 
 ### Instead of running the validate file it fakes it so that we can actually test what we want 
 
-@pytest.fixture 
+@pytest.fixture ## It is all about setup and reusse 
 def upload(post, monkeypatch):
     monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
     file = MagicMock()
@@ -41,6 +41,8 @@ def upload(post, monkeypatch):
 ### Running the tests: 
 
 ### Test 1:  
-@pytest.mark.asyncio 
-async def test_upload_success(post, cur, upload):
+@pytest.mark.asyncio ## Creates the test function for the async and await tasks !
+async def test_upload_success(post, cur, upload): ## Mocking the posting router
+    await post.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
+    post.validate.assert_awaited_once_with(upload) ## The fkae validate_file has to hand back two things in a tuple
     

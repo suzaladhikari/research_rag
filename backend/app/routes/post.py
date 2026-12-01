@@ -25,7 +25,7 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 ## S3 client 
 s3 = boto3.client("s3") ## Createing the boto3 client for the s3 bucket 
 @router.post('/posting_router', status_code=202)
-async def posting_router(file:UploadFile):
+async def posting_router(file:UploadFile): ## This will allow the function to bounce back and forth between the function
     content, content_type = await validate_file(file)
     ## Stripping away the path just to get the file name 
     file_name = os.path.basename(file.filename)
