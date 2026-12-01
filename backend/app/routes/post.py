@@ -12,6 +12,7 @@ import psycopg2
 from pgvector.psycopg2 import register_vector
 from google import genai
 from google.genai import types 
+from botocore.exceptions import BotoCoreError
 
 load_dotenv()
 router = APIRouter()
@@ -56,7 +57,7 @@ async def posting_router(file:UploadFile): ## This will allow the function to bo
             ContentType = content_type
         )
 
-    except ClientError as c:
+    except (ClientError, BotoCoreError) as c:
         with connection.cursor() as cur:
             cur.execute("DELETE FROM documents WHERE file_id = %s", (file_id,))
         connection.commit()
