@@ -136,6 +136,14 @@ async def test_failed_non_client_error(post, cur, upload):
 
     ### The whole process should first insert the document and if not done then it should also remove the document
 
-    sqls = [c[0][0] for c in cur.execute.call_args_list]
-    assert "INSERT INTO documents" in sqls[0]
-    assert "DELETE FROM documents" in sqls[1]
+    sqls = [c[0][0] for c in cur.execute.call_args_list] ## Looping through all the sql queires
+    assert "INSERT INTO documents" in sqls[0] ## Insert should be done
+    assert "DELETE FROM documents" in sqls[1] ## Delete should be done 
+
+    assert post.connection.commit.count == 2 ## Those two sql commits should be done 
+
+### Unhappy test 5: s3 fails and the cleanup fails as well 
+
+@pytest.mark.asyncio
+def test_s3_and_delete_fails(post, cur, upload):
+    
