@@ -87,6 +87,11 @@ async def test_db_insert_fails(post, cur, upload): ##What if the test db insert 
     with pytest.raises(HTTPException) as exc: 
         await post.posting_router(upload) ## Wait on weather it throws an error or not 
 
+    ## Check 1: Right error
     assert exc.value.status_code == 500 ## Make sure the return code is 500 
-    assert exc.value.detail == "Saving the document failed"
+    ## Check 2: Right detail 
+    assert exc.value.detail == "Saving the document failed" ## What text should it be replying 
+
+    ## Check 3: 
+    post.connection.rollback.assert_called_once() ## Undone 
     
