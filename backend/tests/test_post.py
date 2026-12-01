@@ -5,9 +5,10 @@
 from unittest.mock import MagicMock , patch, AsyncMock
 import pytest 
 from fastapi import HTTPException
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, EndpointConnectionError
 import importlib
 import uuid
+
 
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
@@ -44,6 +45,8 @@ def upload(post, monkeypatch):
 @pytest.fixture 
 def cur(post):
     return post.connection.cursor.return_value.__enter__.return_value
+
+
 ### Running the tests: 
 
 ### Test 1:  
@@ -118,3 +121,10 @@ async def test_failed_s3_put_object(post,cur,upload):
     assert "DELETE FROM documents" in delete_sql
     assert delete_params == ("abc-123", ) ## The follwoing tuple should be deleted 
     assert post.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
+
+
+## Unhappy test 3: WHat if the s3 failis with other error than the Client error 
+
+@pytest.mark.asyncio
+async def test_failed_non_client_error(post, cur, upload): 
+    
