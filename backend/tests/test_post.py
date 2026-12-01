@@ -5,6 +5,7 @@
 from unittest.mock import MagicMock , patch, AsyncMock
 import pytest 
 from fastapi import HTTPException
+from botocore.exceptions import ClientError
 import importlib
 import uuid
 
@@ -100,8 +101,8 @@ async def test_db_insert_fails(post, cur, upload): ##What if the test db insert 
 ### Unhappy test 2: What if s3 fails to put the object 
 
 @pytest.mark.asyncio
-async def failed_s3_put_object(post,upload):
-    post.s3.put_object.side_effect = Exception("failed to put") 
+async def test_failed_s3_put_object(post,upload):
+    post.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject")
 
     with pytest.raises(HTTPException) as exc:
         await post.posting_router(upload) ## Lets see what it returns 
@@ -109,5 +110,6 @@ async def failed_s3_put_object(post,upload):
     post.connection.commit.assert_called_once() ## Commit should be called 
 
     assert exc.value.status_code == 500
-    
+
+    assert "S3 upload failed" in exc.value.detail
     
