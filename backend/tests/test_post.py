@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from botocore.exceptions import ClientError, EndpointConnectionError
 import importlib
 import uuid
-
+import psycopg2
 
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
@@ -153,4 +153,7 @@ async def test_s3_and_delete_fails(post, cur, upload):
 
     assert exc.value.status_code == 500 
     assert "S3 upload fails" in exc.value.detail
+
+    ### Adding the deletion failure as well 
+    cur.execute.side_effect = [None, psycopg2.OperationalError("DELETE failed")] ## Setting up the error on the second sql query 
 
