@@ -194,4 +194,6 @@ def uploading_question(post, monkeypatch):
 def test_posting_router(post, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files")
     results = post.posting_question_vector(q)
-    
+    vectorize_this.assert_called_once_with("We are running numerious test files") ## Jut to follow the process 
+    sql,params = cur.execute.call_args.args
+    assert "SELECT" in sql and "FROM CHUNKS" in sql 
