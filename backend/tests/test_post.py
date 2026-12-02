@@ -160,3 +160,11 @@ async def test_s3_and_delete_fails(post, cur, upload):
     assert cur.execute.call_count == 2 ## Making sure the call is called two times
     delete_sql = cur.execute.call_args.args[0]
     assert "DELETE FROM" in delete_sql
+
+
+## Unhappy test 6: testing whether the validate_file returns proper files or not 
+@pytest.mark.asyncio
+async def test_validate_file(upload):
+    data, data_type = await post.validate_file(upload)
+    assert data == b"data"
+    
