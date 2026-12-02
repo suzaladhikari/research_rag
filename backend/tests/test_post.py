@@ -146,4 +146,6 @@ async def test_failed_non_client_error(post, cur, upload):
 
 @pytest.mark.asyncio
 def test_s3_and_delete_fails(post, cur, upload):
+    ## What happens if both s3 and delete fails its command
+    post.s3.put_object.side_effect = Exception("not uploaded")
     
