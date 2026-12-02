@@ -174,17 +174,13 @@ sentence_transformers: its return output might be mocked,
 """
 
 
-VECTORS = [[0.1] * 384, [0.2] * 384] ## Mocking output from the sentence transformers 
+VECTORS = [[0.1] * 384] ## Mocking output from the sentence transformers 
+
 
 ## Creating the helpers 
 @pytest.fixture
 def question_status(post, monkeypatch):
-    
+    monkeypatch.setattr(posting_vector, "vectorize_question", MagicMock(return_value = VECTORS) )
+    vectors = MagicMock()
+    return vectors 
 
-
-    def upload(post, monkeypatch):
-    monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
-    monkeypatch.setattr(post.uuid, "uuid4", lambda: "abc-123")
-    file = MagicMock()
-    file.filename = "../../evil/report.pdf"
-    return file 
