@@ -179,7 +179,7 @@ VECTORS = [[0.1] * 384] ## Mocking output from the sentence transformers
 
 ## Creating the helpers 
 @pytest.fixture
-def question_status(post, monkeypatch):
+def vectorize_this(posting_vector, monkeypatch):
     monkeypatch.setattr(posting_vector, "vectorize_question", MagicMock(return_value = VECTORS) )
     vectors = MagicMock()
     return vectors 
