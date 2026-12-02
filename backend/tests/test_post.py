@@ -145,11 +145,12 @@ async def test_failed_non_client_error(post, cur, upload):
 ### Unhappy test 5: s3 fails and the cleanup fails as well 
 
 @pytest.mark.asyncio
-def test_s3_and_delete_fails(post, cur, upload):
+async def test_s3_and_delete_fails(post, cur, upload):
     ## What happens if both s3 and delete fails its command
-    post.s3.put_object.side_effect = Exception("not uploaded")
+    post.s3.put_object.side_effect = EndpointConnectionError(endpoint_url = "http://s3")
     with pytest.raises(HTTPException) as exc:
-        await post.posting_router(upload)
-    assert exc.value.status_code == 500 
+        await post.posting_router(upload) ## making sure that it throws error when calling the posting router function 
 
+    assert exc.value.status_code == 500 
+    assert "S3 upload fails" in exc.value.detail
 
