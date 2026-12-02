@@ -197,3 +197,6 @@ def test_posting_router(post, vectorize_this):
     vectorize_this.assert_called_once_with("We are running numerious test files") ## Jut to follow the process 
     sql,params = cur.execute.call_args.args
     assert "SELECT" in sql and "FROM CHUNKS" in sql 
+    assert "LIMIT 5" in sql
+
+    assert params == (VECTORS[0], VECTORS[0]) ## The params sent are vectors
