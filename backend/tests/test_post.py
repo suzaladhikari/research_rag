@@ -167,4 +167,4 @@ async def test_s3_and_delete_fails(post, cur, upload):
 async def test_validate_file(upload):
     data, data_type = await post.validate_file(upload)
     assert data == b"data"
-    
+    assert data_type == "application/pdf"
