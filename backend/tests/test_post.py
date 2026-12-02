@@ -9,6 +9,7 @@ from botocore.exceptions import ClientError, EndpointConnectionError
 import importlib
 import uuid
 import psycopg2
+from backend.app.routes.post import QuestionStatus
 
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
@@ -179,8 +180,18 @@ VECTORS = [[0.1] * 384] ## Mocking output from the sentence transformers
 
 ## Creating the helpers 
 @pytest.fixture
-def vectorize_this(posting_vector, monkeypatch):
-    monkeypatch.setattr(posting_vector, "vectorize_question", MagicMock(return_value = VECTORS) )
-    vectors = MagicMock()
-    return vectors 
+def vectorize_this(post, monkeypatch):
+    mock = MagicMock(return_value = VECTORS)
+    monkeypatch.setattr(post, "vectorize_question", mock)
+    return mock 
 
+@pytest.fixture 
+def uploading_question(post, monkeypatch):
+    mock = MagicMock(return_value = "x"*50)
+    monkeypatch.setattr(post, "assert_once" )
+
+### Happy test 
+def test_posting_router(post, vectorize_this):
+    q = QuestionStatus(question = "We are running numerous tests files")
+    results = post.posting_question_vector(q)
+    
