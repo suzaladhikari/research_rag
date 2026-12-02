@@ -79,6 +79,12 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 
     ## If everything goes as per the setting then the test is passed 
 
+## Happy test : testing whether the validate_file returns proper files or not 
+@pytest.mark.asyncio
+async def test_validate_file(upload):
+    data, data_type = await post.validate_file(upload)
+    assert data == b"data"
+    assert data_type == "application/pdf"
 
 
 ### Unhappy path test: 
@@ -162,9 +168,23 @@ async def test_s3_and_delete_fails(post, cur, upload):
     assert "DELETE FROM" in delete_sql
 
 
-## Unhappy test 6: testing whether the validate_file returns proper files or not 
-@pytest.mark.asyncio
-async def test_validate_file(upload):
-    data, data_type = await post.validate_file(upload)
-    assert data == b"data"
-    assert data_type == "application/pdf"
+### Testing the posting_question_vector 
+"""What needs to be mocked ?
+sentence_transformers: its return output might be mocked,
+"""
+
+
+VECTORS = [[0.1] * 384, [0.2] * 384] ## Mocking output from the sentence transformers 
+
+## Creating the helpers 
+@pytest.fixture
+def question_status(post, monkeypatch):
+    
+
+
+    def upload(post, monkeypatch):
+    monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
+    monkeypatch.setattr(post.uuid, "uuid4", lambda: "abc-123")
+    file = MagicMock()
+    file.filename = "../../evil/report.pdf"
+    return file 
