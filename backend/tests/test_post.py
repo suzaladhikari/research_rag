@@ -190,6 +190,12 @@ def uploading_question(post, monkeypatch):
     mock = MagicMock(return_value = "x"*50)
     monkeypatch.setattr(post, "assert_once" )
 
+@pytest.fixture 
+def context(post,monkeypatch):
+    mock = MagicMock(return_value = "mocked_answer")
+    monkeypatch.setattr(post, "context_creater", mock)
+    return mock
+
 ### Happy test 
 def test_posting_router(post, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files")
