@@ -201,7 +201,7 @@ def context(post,monkeypatch):
 sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
 
 ### Happy test 
-def test_posting_router(post,cur, vectorize_this):
+def test_posting_router(post,cur, vectorize_this, context):
     q = QuestionStatus(question = "We are running numerous tests files")
     results = post.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerious test files") ## Jut to follow the process 
@@ -210,4 +210,8 @@ def test_posting_router(post,cur, vectorize_this):
     assert "SELECT" in sql and "FROM chunks" in sql 
     assert "LIMIT 5" in sql
     assert params[0] == (VECTORS,VECTORS)
-    
+
+    ## Checking if the sample output matches what needs to be sent to the context creater 
+    rows = [sample_output]
+    similar_details = {"results" : [{"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in rows]}
+    post.context_creater(similar_details)
