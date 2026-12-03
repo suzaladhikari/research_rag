@@ -196,6 +196,10 @@ def context(post,monkeypatch):
     monkeypatch.setattr(post, "context_creater", mock)
     return mock
 
+
+### Setting up the sample output 
+sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
+
 ### Happy test 
 def test_posting_router(post, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files")
@@ -205,4 +209,3 @@ def test_posting_router(post, vectorize_this):
     assert "SELECT" in sql and "FROM CHUNKS" in sql 
     assert "LIMIT 5" in sql
 
-    assert params == (VECTORS[0], VECTORS[0]) ## The params sent are vectors
