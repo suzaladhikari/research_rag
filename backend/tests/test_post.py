@@ -256,5 +256,8 @@ def test_fetchall_fails(post, cur):
 ### Unhappy test 5: Context Creater generates the error 
 def test_failed_context_creater(post):
     q =QuestionStatus(question = "We are running numerious test files")
-    post.context_creater.side_effect = Exception("failed")
-    with 
+    post.context_creater.side_effect = Exception("failed context")
+    with pytest.raises(Exception, match = "failed context") as exc:
+        post.posting_router(q)
+    assert exc.value.status_code == 500
+    
