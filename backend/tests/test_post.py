@@ -232,7 +232,7 @@ def test_sql_call_failure(post, cur, context):
 def test_vectorize_question_fails(post,cur):
     q = QuestionStatus(question = "We are running numerous tests files") 
     post.vectorize_question.side_effect = Exception("failed to vectorize")
-    with pytest.raises(Exception, match = "failed to vectorize") as exc:
+    with pytest.raises(Exception, match = "failed to vectorize"):
         post.posting_question_vector(q)
     cur.execute.assert_not_called() ## The context is not called 
 
@@ -247,8 +247,8 @@ def test_fetchall_returns_nothing(post,cur, context):
 ## Unhappy test 4: 
 def test_fetchall_fails(post, cur):
     q = QuestionStatus(question = "We are running numerious test files")
-    cur.fetcall.side_effect = Exception("failed fetching")
-    with pytest.raises(Exception, match = "failed fetching") as exc:
+    cur.fetchall.side_effect = Exception("failed fetching")
+    with pytest.raises(Exception, match = "failed fetching"):
         post.posting_question_vector(q) 
     context.assert_not_called()
     
