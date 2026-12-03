@@ -220,6 +220,10 @@ def test_posting_router(post,cur, vectorize_this, context):
 ## Unhappy tests: 
 
 ## Unhappy test 1: What if the sql call fails 
-def test_sql_call_failure(post, cur, upload):
+def test_sql_call_failure(post, cur):
+    q = QuestionStatus(question = "We are running numerous tests files") 
     cur.execute.side_effect = Exception("db down")
-    with pytest.raises
+    with pytest.raises(HTTPException) as exc:
+        post.posting_question_vector(q)
+
+    assert exc.value.status_code == 500 
