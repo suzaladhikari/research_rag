@@ -237,9 +237,18 @@ def test_vectorize_question_fails(post,cur):
     cur.execute.assert_not_called() ## The context is not called 
 
 ## Unhappy test 3 : 
-def test_fetchall_returns_nothing(post,cur):
-    q = QuestionStatus(question = "wWe are running numerous tests files")
+def test_fetchall_returns_nothing(post,cur, context):
+    q = QuestionStatus(question = "We are running numerous tests files")
     cur.fetchall.return_value = []
     result = post.posting_question_vector(q)
     context.assert_called_once_with({"results" :[]}, q)
     assert result == {"output": context.return_value}
+
+## Unhappy test 4: 
+def test_fetchall_fails(post, cur):
+    q = QuestionStatus(question = "We are running numerious test files")
+    cur.fetcall.side_effect = Exception("failed fetching")
+    with pytest.raises(Exception, match = "failed fetching") as exc:
+        post.posting_question_vector(q) 
+    context.assert_not_called()
+    
