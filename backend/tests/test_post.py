@@ -251,4 +251,10 @@ def test_fetchall_fails(post, cur):
     with pytest.raises(Exception, match = "failed fetching"):
         post.posting_question_vector(q) 
     context.assert_not_called()
-    
+
+
+### Unhappy test 5: Context Creater generates the error 
+def test_failed_context_creater(post):
+    q =QuestionStatus(question = "We are running numerious test files")
+    post.context_creater.side_effect = Exception("failed")
+    with 
