@@ -235,4 +235,9 @@ def test_vectorize_question_fails(post,cur):
     with pytest.raises(Exception, match = "failed to vectorize") as exc:
         post.posting_question_vector(q)
     cur.execute.assert_not_called() ## The context is not called 
-    
+
+## Unhappy test 3 : 
+def test_fetchall_returns_nothing(post,cur):
+    q = QuestionStatus(question = "wWe are running numerous tests files")
+    similar_details = []
+    post.context_creater.assert_not_called_with(similar_details, q)
