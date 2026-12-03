@@ -234,4 +234,5 @@ def test_vectorize_question_fails(post,cur):
     post.vectorize_question.side_effect = Exception("failed to vectorize")
     with pytest.raises(Exception, match = "failed to vectorize") as exc:
         post.posting_question_vector(q)
-    context.assert_not_called() ## The context is not called 
+    cur.execute.assert_not_called() ## The context is not called 
+    
