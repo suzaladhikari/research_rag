@@ -183,3 +183,4 @@ def context_creater(similar_details, question):
         raise ValueError("AI returned no text")
     return response.text
 
+
