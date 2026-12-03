@@ -216,3 +216,10 @@ def test_posting_router(post,cur, vectorize_this, context):
     similar_details = {"results" : [{"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in rows]}
     context.assert_called_once_with(similar_details, q) ## Making sure the context is called 
     assert results == {"output": context.return_value} ##
+
+## Unhappy tests: 
+
+## Unhappy test 1: What if the sql call fails 
+def test_sql_call_failure(post, cur, upload):
+    cur.execute.side_effect = Exception("db down")
+    with pytest.raises
