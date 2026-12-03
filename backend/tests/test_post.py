@@ -201,11 +201,13 @@ def context(post,monkeypatch):
 sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
 
 ### Happy test 
-def test_posting_router(post, vectorize_this):
+def test_posting_router(post,cur, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files")
     results = post.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerious test files") ## Jut to follow the process 
-    sql,params = cur.execute.call_args.args
-    assert "SELECT" in sql and "FROM CHUNKS" in sql 
+    cur.execute.assert_called_once()
+    sql,params = cur.execute.call_args[0]
+    assert "SELECT" in sql and "FROM chunks" in sql 
     assert "LIMIT 5" in sql
-
+    assert params[0] == (VECTORS,VECTORS)
+    
