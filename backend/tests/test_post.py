@@ -239,5 +239,7 @@ def test_vectorize_question_fails(post,cur):
 ## Unhappy test 3 : 
 def test_fetchall_returns_nothing(post,cur):
     q = QuestionStatus(question = "wWe are running numerous tests files")
-    similar_details = []
-    post.context_creater.assert_not_called_with(similar_details, q)
+    cur.fetchall.return_value = []
+    result = post.posting_question_vector(q)
+    context.assert_called_once_with({"results" :[]}, q)
+    assert result == {"output": context.return_value}
