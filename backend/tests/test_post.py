@@ -275,3 +275,7 @@ def test_documents(post, cur):
     assert "from documents" in sql.lower()
     assert results == [{"file_id":"abc-123", "file_name":"abc.pdf", "status":"uploaded"}]
 
+### Unhappy test 1: what if fetchall returns nothing 
+
+def test_fetchall_returns_nothing(post, cur):
+    sam
