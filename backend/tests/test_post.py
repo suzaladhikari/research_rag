@@ -297,3 +297,12 @@ def test_fetchall_fails(post, cur):
     with pytest.raises(Exception, match = "failed fetching"):
         post.documents()
     assert cur.fetchall.assert_called_once()
+
+
+### Context creater mocking 
+### Helper 1: Mocking the test 
+similar_details = {"results":[sample_output]}
+
+def test_context_creater(post,cur, similar_details):
+    
+
