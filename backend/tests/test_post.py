@@ -265,5 +265,12 @@ def test_failed_context_creater(post, cur):
 
 ### Function test: Documents endpoint 
 ### Happy test : checking if the documents function runs smoothly
+
 def test_documents(post, cur):
+    sample_return = ("abc-123", "abc.pdf", "uploaded")
     results = post.documents()
+    sql, params = cur.execute.call_args[0]
+    assert "SELECT file_id" in sql 
+    cur.fetcahll.return_value == [sample_return]
+    assert results == cur.return_value
+
