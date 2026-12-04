@@ -278,4 +278,7 @@ def test_documents(post, cur):
 ### Unhappy test 1: what if fetchall returns nothing 
 
 def test_fetchall_returns_nothing(post, cur):
-    sam
+    cur.fetchall.return_value = []
+    results = post.documents()
+    cur.execute.assert_called_once()
+    assert results == []
