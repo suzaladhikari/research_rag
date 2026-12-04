@@ -290,3 +290,10 @@ def test_db_down_documents(post,cur):
         post.documents()
     assert cur.fetchall.assert_not_called()
 
+
+## Unhappy test 4: What if the fetchall fails as well?
+def test_fetchall_fails(post, cur):
+    cur.fetchall.side_effect = Exception("failed fetching")
+    with pytest.raises(Exception, match = "failed fetching"):
+        post.documents()
+    assert cur.fetchall.assert_called_once()
