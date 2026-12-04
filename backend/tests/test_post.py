@@ -282,3 +282,8 @@ def test_fetchall_returns_nothing(post, cur):
     results = post.documents()
     cur.execute.assert_called_once()
     assert results == []
+
+### Unhappy test 2: what if db is down 
+def test_db_down_documents(post,cur):
+    cur.execute.side_effect = Exception("db down")
+    
