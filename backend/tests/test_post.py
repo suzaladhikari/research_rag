@@ -229,9 +229,9 @@ def test_sql_call_failure(post, cur, context):
     context.assert_not_called() ## Making sure the context creater is not called 
 
 ## Unhappy test 2: 
-def test_vectorize_question_fails(post,cur):
+def test_vectorize_question_fails(post,cur, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files") 
-    post.vectorize_question.side_effect = Exception("failed to vectorize")
+    post.vectorize_this.side_effect = Exception("failed to vectorize")
     with pytest.raises(Exception, match = "failed to vectorize"):
         post.posting_question_vector(q)
     cur.execute.assert_not_called() ## The context is not called 
@@ -245,7 +245,7 @@ def test_fetchall_returns_nothing(post,cur, context):
     assert result == {"output": context.return_value}
 
 ## Unhappy test 4: 
-def test_fetchall_fails(post, cur):
+def test_fetchall_fails(post, cur, context):
     q = QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.side_effect = Exception("failed fetching")
     with pytest.raises(Exception, match = "failed fetching"):
@@ -258,7 +258,12 @@ def test_failed_context_creater(post, cur):
     q =QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.return_value = [sample_output] ## Sample output is given 
     post.context_creater.side_effect = Exception("failed context")
-    with pytest.raises(Exception, match = "failed context") s:
+    with pytest.raises(Exception, match = "failed context"):
         post.posting_question_vector(q)
     post.context_creater.assert_called_once()
-    
+
+
+### Function test: Documents endpoint 
+### Happy test : checking if the documents function runs smoothly
+def test_documents(post, cur):
+    results = post.documents()
