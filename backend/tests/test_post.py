@@ -286,4 +286,8 @@ def test_fetchall_returns_nothing(post, cur):
 ### Unhappy test 2: what if db is down 
 def test_db_down_documents(post,cur):
     cur.execute.side_effect = Exception("db down")
-    
+    with pytest.raises(HTTPException) as exc:
+        post.documents()
+    assert exc.value.status_code == 500
+    assert "db down" in exc.value.detail
+
