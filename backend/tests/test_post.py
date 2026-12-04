@@ -268,9 +268,10 @@ def test_failed_context_creater(post, cur):
 
 def test_documents(post, cur):
     sample_return = ("abc-123", "abc.pdf", "uploaded")
+    cur.fetcahll.return_value == [sample_return]
     results = post.documents()
     sql, params = cur.execute.call_args[0]
-    assert "SELECT file_id" in sql 
-    cur.fetcahll.return_value == [sample_return]
-    assert results == cur.return_value
+    assert "select file_id" in sql.lower()
+    assert "from documents" in sql.lower()
+    assert results == [{"file_id":"abc-123", "file_name":"abc.pdf", "status":"uploaded"}]
 
