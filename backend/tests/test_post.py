@@ -304,5 +304,7 @@ def test_fetchall_fails(post, cur):
 
 def test_delete_object(post, cur):
     file_id = "abc-124"
-    results = post.delete_object(file_id)
-
+    results = post.delete_object(uuid.uuid4())
+    sql, params = cur.execute.call_args[0]
+    assert "select file_id" in sql.lower() ## Must have this 
+    assert params == (file_id, )
