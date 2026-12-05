@@ -318,4 +318,9 @@ def test_delete_object(post, cur):
     post.s3.delete_object.assert_called_with(Bucket = "test-bucket", Key = f"uploads/{file_id}/abc.pdf")
     assert results == {"deleted":file_id}
 
+### Unhappy test 1: 
+### Invalid uuid 
+
+def test_invlaid_uuid_return(post,cur):
+    
 
