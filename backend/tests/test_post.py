@@ -303,17 +303,19 @@ def test_fetchall_fails(post, cur):
 ### Happy test for the delete bojec t
 
 def test_delete_object(post, cur):
-    file_id = "abc-124"
-    BUCKET_NAME = 'abc'
-    results = post.delete_object(uuid.uuid4())
-    sqls, params = cur.execute.call_args_list
-    assert "select file_id" in sqls[0][0].lower() ## Must have this 
-    assert params[0][1] == (file_id, )
+    file_id = str(uuid.uuid4())
+    cur.fetchone.return_value = ("abc.pdf", )
+    cur.rowcount = 1
+    results = post.delete_object(file_id)
+    calls = cur.execute.call_args_list
+    assert "select file_name" in calls[0].args[0].lower() ## Must have this 
+    assert calls[0].args[1] == (file_id, )
     cur.fetchone.assert_called_once()
-    assert "delete from chunks" in sqls[1][0].lower() ## delete from chunks haveit
-    assert params[1][1] == (file_id, )
-    assert "delete from documents" in sqls[2][0].lower()
-    assert params[2][1] == (file_id, )
-    post.s3.assert_called_with(BUCKET_NAME, f"uploads/{file_id}/abc.pdf")
+    assert "delete from chunks" in calls[1].args[0].lower() ## delete from chunks haveit
+    assert calls[1].args[1] == (file_id, )
+    assert "delete from documents" in calls[2].args[0].lower()
+    assert calls[2].args[1] == (file_id, )
+    post.s3.delete_object.assert_called_with(Bucket = "test-bucket", Key = f"uploads/{file_id}/abc.pdf")
+    assert results == {"deleted":file_id}
 
 
