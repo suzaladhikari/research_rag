@@ -299,10 +299,10 @@ def test_fetchall_fails(post, cur):
     assert cur.fetchall.assert_called_once()
 
 
-### Context creater mocking 
-### Helper 1: Mocking the test 
-similar_details = {"results":[sample_output]}
+### Mocking the delet object 
+### Happy test for the delete bojec t
 
-def test_context_creater(post,cur, similar_details):
-    
+def test_delete_object(post, cur):
+    file_id = "abc-124"
+    results = post.delete_object(file_id)
 
