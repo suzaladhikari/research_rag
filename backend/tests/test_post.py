@@ -311,5 +311,7 @@ def test_delete_object(post, cur):
     cur.fetchone.assert_called_once()
     assert "delete from chunks" in sqls[1][0].lower() ## delete from chunks haveit
     assert params[1][1] == (file_id, )
+    assert "delete from documents" in sqls[2][0].lower()
+    assert params[2][1] == (file_id, )
 
 
