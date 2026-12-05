@@ -322,5 +322,10 @@ def test_delete_object(post, cur):
 ### Invalid uuid 
 
 def test_invlaid_uuid_return(post,cur):
-    
-
+    with pytest.raises(HTTPException) as e:
+        post.delete_object("no-a-uuid")
+    assert e.value.status_code == 500
+    assert e.value.detail == "Invalid file id"
+    cur.execute.assert_not_called()
+    post.connection.commit.assert_not_called()
+    post.s3.delete_object.assert_not_called()
