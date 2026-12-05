@@ -304,6 +304,7 @@ def test_fetchall_fails(post, cur):
 
 def test_delete_object(post, cur):
     file_id = "abc-124"
+    BUCKET_NAME = 'abc'
     results = post.delete_object(uuid.uuid4())
     sqls, params = cur.execute.call_args_list
     assert "select file_id" in sqls[0][0].lower() ## Must have this 
@@ -313,5 +314,6 @@ def test_delete_object(post, cur):
     assert params[1][1] == (file_id, )
     assert "delete from documents" in sqls[2][0].lower()
     assert params[2][1] == (file_id, )
+    post.s3.assert_called_with(BUCKET_NAME, f"uploads/{file_id}/abc.pdf")
 
 
