@@ -344,3 +344,9 @@ def test_cur_fetchone_returns_none(post,cur):
     post.s3.delete_object.assert_not_called() 
 
 ### Unhappy test 3: 
+### Eventhough fetchone returns a rwo the callcount == 0 
+
+def test_callcount_is_zero(post,cur):
+    cur.execute.call_count == 0 
+    with pytest.raises(HTTPException) as exc:
+        post.delete_object(str(uuid.uuid4()))
