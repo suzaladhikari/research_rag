@@ -334,3 +334,6 @@ def test_invlaid_uuid_return(post,cur):
 ### Cur fetch one returns None: 
 
 def test_cur_fetchone_returns_none(post,cur):
+    cur.fetch_one.return_value = None
+    post.delete_object("None")
+    post.s3.delete_object.assert_not_called()
