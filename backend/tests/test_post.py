@@ -362,12 +362,13 @@ def test_callcount_is_zero(post,cur):
 ### What if the db fails
 
 def test_db_fails_to_load(post,cur):
-    cur.execute.side_effect = Exception(None, Exception("boom"))
+    cur.fetchone.return_value == ("abc.pdf", )
+    cur.execute.side_effect = [None, Exception("boom")]
     with pytest.raises(HTTPException) as exc:
         post.delete_object(str(uuid.uuid4()))
     assert exc.value.status_code == 500
-    assert exc.value.detail == "boom"
-    cur.fetchone.assert_not_called()
+    assert exc.value.detail == "Deleting document failed"
+    cur.fetchone.assert_called_once()
     post.connection.rollback.assert_called_once()
     post.connection.commit.assert_not_called()
     post.s3.delete_object.assert_not_called()     
