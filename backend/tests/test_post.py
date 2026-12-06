@@ -335,5 +335,10 @@ def test_invlaid_uuid_return(post,cur):
 
 def test_cur_fetchone_returns_none(post,cur):
     cur.fetch_one.return_value = None
-    post.delete_object("None")
-    post.s3.delete_object.assert_not_called()
+    with pytest.raises(HTTPException) as exc:
+        post.delete_object(str(uuid.uuid4()))
+    assert exc.value.status_code == 500
+    assert exc.value.detail == "Document not found"
+    cur.execute.assert_not_called()
+    post.connection.commit.assert_not_called()
+    post.s3.delete_object.assert_not_called() 
