@@ -350,3 +350,8 @@ def test_callcount_is_zero(post,cur):
     cur.execute.call_count == 0 
     with pytest.raises(HTTPException) as exc:
         post.delete_object(str(uuid.uuid4()))
+    assert exc.value.status_code == 500 
+    assert exc.value.detail == "Document not found"
+    cur.fetchone.assert_called_once()
+    post.connection.commit.assert_not_called()
+    post.s3.delete_object.assert_not_called() 
