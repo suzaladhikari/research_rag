@@ -357,3 +357,9 @@ def test_callcount_is_zero(post,cur):
     post.connection.rollback.assert_called_once()
     post.connection.commit.assert_not_called()
     post.s3.delete_object.assert_not_called() 
+
+### Unhappy test 4: 
+### What if the db fails
+
+def test_db_fails_to_load(post,cur):
+    
