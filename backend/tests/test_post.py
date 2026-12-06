@@ -324,7 +324,7 @@ def test_delete_object(post, cur):
 def test_invlaid_uuid_return(post,cur):
     with pytest.raises(HTTPException) as e:
         post.delete_object("no-a-uuid")
-    assert e.value.status_code == 500
+    assert e.value.status_code == 400
     assert e.value.detail == "Invalid file id"
     cur.execute.assert_not_called()
     post.connection.commit.assert_not_called()
@@ -334,10 +334,10 @@ def test_invlaid_uuid_return(post,cur):
 ### Cur fetch one returns None: 
 
 def test_cur_fetchone_returns_none(post,cur):
-    cur.fetch_one.return_value = None
+    cur.fetchone.return_value = None
     with pytest.raises(HTTPException) as exc:
         post.delete_object(str(uuid.uuid4()))
-    assert exc.value.status_code == 500
+    assert exc.value.status_code == 404
     assert exc.value.detail == "Document not found"
     assert cur.execute.call_count == 1
     post.connection.commit.assert_not_called()
@@ -351,7 +351,7 @@ def test_callcount_is_zero(post,cur):
     cur.rowcount = 0
     with pytest.raises(HTTPException) as exc:
         post.delete_object(str(uuid.uuid4()))
-    assert exc.value.status_code == 500 
+    assert exc.value.status_code == 404 
     assert exc.value.detail == "Document not found"
     cur.fetchone.assert_called_once()
     post.connection.rollback.assert_called_once()
@@ -362,7 +362,7 @@ def test_callcount_is_zero(post,cur):
 ### What if the db fails
 
 def test_db_fails_to_load(post,cur):
-    cur.fetchone.return_value == ("abc.pdf", )
+    cur.fetchone.return_value = ("abc.pdf", )
     cur.execute.side_effect = [None, Exception("boom")]
     with pytest.raises(HTTPException) as exc:
         post.delete_object(str(uuid.uuid4()))
