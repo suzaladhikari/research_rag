@@ -329,3 +329,8 @@ def test_invlaid_uuid_return(post,cur):
     cur.execute.assert_not_called()
     post.connection.commit.assert_not_called()
     post.s3.delete_object.assert_not_called()
+
+## Unhappy test 2: 
+### Cur fetch one returns None: 
+
+def test_cur_fetchone_returns_none(post,cur):
