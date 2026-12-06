@@ -339,6 +339,8 @@ def test_cur_fetchone_returns_none(post,cur):
         post.delete_object(str(uuid.uuid4()))
     assert exc.value.status_code == 500
     assert exc.value.detail == "Document not found"
-    cur.execute.assert_not_called()
+    assert cur.execute.call_count == 1
     post.connection.commit.assert_not_called()
     post.s3.delete_object.assert_not_called() 
+
+### Unhappy test 3: 
