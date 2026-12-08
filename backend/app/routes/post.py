@@ -73,12 +73,12 @@ def vectorize_question(text: str) ->list[float]: ## Each vector will be the size
     return sentence_model.encode(text).tolist()
 
 ### Creating the pydantic base model 
-class QuestionStatus(BaseModel):
+class post_check.QuestionStatus(BaseModel):
     question: str = Field(min_length=5, max_length = 1000)
 
 
 @router.post('/posting_question_vector', status_code=202)
-def posting_question_vector(question: QuestionStatus):
+def posting_question_vector(question: post_check.QuestionStatus):
     vectors = vectorize_question(question.question) ## Question is embedded as one piece
     with connection.cursor() as cur: 
         cur.execute("""

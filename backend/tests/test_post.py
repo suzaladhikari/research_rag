@@ -9,7 +9,6 @@ from botocore.exceptions import ClientError, EndpointConnectionError
 import importlib
 import uuid
 import psycopg2
-from backend.app.routes.post import QuestionStatus
 from backend.app.routes.valid import validate_file
 
 ## Helpers : 
