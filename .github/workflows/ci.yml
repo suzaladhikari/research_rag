@@ -10,7 +10,7 @@ jobs:
               with:
                 python-version: "3.11"
                 cache: pip ## Reusable libraries downloading feature 
-            - run: pip install pytest boto3 psycopg2-binary pypdf numpy fastapi python-dotenv sentence_transformers pgvector
+            - run: pip install pytest boto3 psycopg2-binary pypdf numpy fastapi python-dotenv sentence_transformers pgvector google 
             - run: python -m pytest backend/tests -v
 
             
