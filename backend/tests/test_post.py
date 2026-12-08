@@ -14,7 +14,7 @@ from backend.app.routes.post import QuestionStatus
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
 @pytest.fixture 
-def post(monkeypatch): ## Fresh fakes for every test 
+def post_check(monkeypatch): ## Fresh fakes for every test 
     ## Overwriting an environment variable for the sake of the single test. 
     ### These all are imported when the main file runs so !
     monkeypatch.setenv("DATABASE_URL", "postgresql://test") ## Overriding the database url 
@@ -34,9 +34,9 @@ def post(monkeypatch): ## Fresh fakes for every test
 ### Instead of running the validate file it fakes it so that we can actually test what we want 
 
 @pytest.fixture ## It is all about setup and reusse 
-def upload(post, monkeypatch):
-    monkeypatch.setattr(post, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
-    monkeypatch.setattr(post.uuid, "uuid4", lambda: "abc-123")
+def upload(post_check, monkeypatch):
+    monkeypatch.setattr(post_check, "validate_file", AsyncMock(return_value = (b"data", "application/pdf"))) ## mocking what the original validate file returns 
+    monkeypatch.setattr(post_check.uuid, "uuid4", lambda: "abc-123")
     file = MagicMock()
     file.filename = "../../evil/report.pdf"
     return file 
@@ -44,19 +44,19 @@ def upload(post, monkeypatch):
 ### Helper 3: Cur
 
 @pytest.fixture 
-def cur(post):
-    return post.connection.cursor.return_value.__enter__.return_value
+def cur(post_check):
+    return post_check.connection.cursor.return_value.__enter__.return_value
 
 
 ### Running the tests: 
 
 ### Test 1:  
 @pytest.mark.asyncio ## Creates the test function for the async and await tasks !
-async def test_upload_success(post, cur, upload): ## Mocking the posting router
-    await post.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
+async def test_upload_success(post_check, cur, upload): ## Mocking the posting router
+    await post_check.posting_router(upload) ## Runs the funciton postingrouter from post with fake upload file 
 
     ## Test 0: Did the function actually call validate_file ,a nd di it pass in the upload file I gave it?
-    post.validate_file.assert_awaited_once_with(upload) ## If it fails it raises, assertion error 
+    post_check.validate_file.assert_awaited_once_with(upload) ## If it fails it raises, assertion error 
 
     ### Test1: 
 
@@ -66,13 +66,13 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 
  
     ## Test 2: Making sure that the connection commit is called once and the roll back is not called
-    post.connection.commit.assert_called_once() ## If yes then no returns 
-    post.connection.rollback.assert_not_called()
+    post_check.connection.commit.assert_called_once() ## If yes then no returns 
+    post_check.connection.rollback.assert_not_called()
 
 
     ### Test3 : put object is called once with the following details 
-    post.s3.put_object.assert_called_once_with(
-            Bucket = post.BUCKET_NAME,  ##Name of the bucket
+    post_check.s3.put_object.assert_called_once_with(
+            Bucket = post_check.BUCKET_NAME,  ##Name of the bucket
             Key = "uploads/abc-123/report.pdf", 
             Body = b"data", 
             ContentType = "application/pdf"
@@ -83,7 +83,7 @@ async def test_upload_success(post, cur, upload): ## Mocking the posting router
 ## Happy test : testing whether the validate_file returns proper files or not 
 @pytest.mark.asyncio
 async def test_validate_file(upload):
-    data, data_type = await post.validate_file(upload)
+    data, data_type = await post_check.validate_file(upload)
     assert data == b"data"
     assert data_type == "application/pdf"
 
@@ -95,30 +95,30 @@ async def test_validate_file(upload):
 
 @pytest.mark.asyncio
 
-async def test_db_insert_fails(post, cur, upload): ##What if the test db insert fails
+async def test_db_insert_fails(post_check, cur, upload): ##What if the test db insert fails
     cur.execute.side_effect = Exception("db down") ## For now setting up the fake return to be an execption error of db down message 
 
     with pytest.raises(HTTPException) as exc: 
-        await post.posting_router(upload) ## Wait and see what does post.posting router do and the executed otuput should be an error 
+        await post_check.posting_router(upload) ## Wait and see what does post.posting router do and the executed otuput should be an error 
     ## Check 1: 
-    post.connection.rollback.assert_called_once() ## Rollback should be called atleast 
+    post_check.connection.rollback.assert_called_once() ## Rollback should be called atleast 
     ## Check 2: Right error check. If the code is 500
     assert exc.value.status_code == 500 ## Make sure the return code is 500 
     ## Check 3: Right detail check. If the text inside is the text that you wanted
     assert exc.value.detail == "Saving the document failed" ## What text should it be replying 
 
 
-    post.s3.put_object.assert_not_called() ## It shouldnot be called 
+    post_check.s3.put_object.assert_not_called() ## It shouldnot be called 
 
 
 ### Unhappy test 2: What if s3 fails to put the object 
 
 @pytest.mark.asyncio
-async def test_failed_s3_put_object(post,cur,upload):
-    post.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject")
+async def test_failed_s3_put_object(post_check,cur,upload):
+    post_check.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject")
 
     with pytest.raises(HTTPException) as exc:
-        await post.posting_router(upload) ## Lets see what it returns 
+        await post_check.posting_router(upload) ## Lets see what it returns 
 
     assert exc.value.status_code == 500
 
@@ -127,15 +127,15 @@ async def test_failed_s3_put_object(post,cur,upload):
     delete_sql, delete_params = cur.execute.call_args[0]
     assert "DELETE FROM documents" in delete_sql
     assert delete_params == ("abc-123", ) ## The follwoing tuple should be deleted 
-    assert post.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
+    assert post_check.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
 
 
 ## Unhappy test 3:Check for the botocore errors 
 @pytest.mark.asyncio
-async def test_failed_non_client_error(post, cur, upload): 
-    post.s3.put_object.side_effect = EndpointConnectionError(endpoint_url="http://s3")
+async def test_failed_non_client_error(post_check, cur, upload): 
+    post_check.s3.put_object.side_effect = EndpointConnectionError(endpoint_url="http://s3")
     with pytest.raises(HTTPException) as exc:
-        await post.posting_router(upload)
+        await post_check.posting_router(upload)
 
     assert exc.value.status_code == 500
     assert "S3 upload fails" in exc.value.detail
@@ -147,19 +147,19 @@ async def test_failed_non_client_error(post, cur, upload):
     assert "INSERT INTO documents" in sqls[0] ## Insert should be done
     assert "DELETE FROM documents" in sqls[1] ## Delete should be done 
 
-    assert post.connection.commit.count == 2 ## Those two sql commits should be done 
+    assert post_check.connection.commit.count == 2 ## Those two sql commits should be done 
 
 ### Unhappy test 5: s3 fails and the cleanup fails as well 
 
 @pytest.mark.asyncio
-async def test_s3_and_delete_fails(post, cur, upload):
+async def test_s3_and_delete_fails(post_check, cur, upload):
     ## What happens if both s3 and delete fails its command
-    post.s3.put_object.side_effect = EndpointConnectionError(endpoint_url = "http://s3")
+    post_check.s3.put_object.side_effect = EndpointConnectionError(endpoint_url = "http://s3")
 
     ### Adding the deletion failure as well 
     cur.execute.side_effect = [None, psycopg2.OperationalError("DELETE failed")] ## Setting up the error on the second sql query 
     with pytest.raises(HTTPException) as exc:
-        await post.posting_router(upload) ## making sure that it throws error when calling the posting router function 
+        await post_check.posting_router(upload) ## making sure that it throws error when calling the posting router function 
 
     assert exc.value.status_code == 500 
     assert "S3 upload fails" in exc.value.detail
@@ -180,20 +180,20 @@ VECTORS = [[0.1] * 384] ## Mocking output from the sentence transformers
 
 ## Creating the helpers 
 @pytest.fixture
-def vectorize_this(post, monkeypatch):
+def vectorize_this(post_check, monkeypatch):
     mock = MagicMock(return_value = VECTORS)
-    monkeypatch.setattr(post, "vectorize_question", mock)
+    monkeypatch.setattr(post_check, "vectorize_question", mock)
     return mock 
 
 @pytest.fixture 
-def uploading_question(post, monkeypatch):
+def uploading_question(post_check, monkeypatch):
     mock = MagicMock(return_value = "x"*50)
-    monkeypatch.setattr(post, "assert_once" )
+    monkeypatch.setattr(post_check, "assert_once" )
 
 @pytest.fixture 
-def context(post,monkeypatch):
+def context(post_check,monkeypatch):
     mock = MagicMock(return_value = "mocked_answer")
-    monkeypatch.setattr(post, "context_creater", mock)
+    monkeypatch.setattr(post_check, "context_creater", mock)
     return mock
 
 
@@ -201,9 +201,9 @@ def context(post,monkeypatch):
 sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
 
 ### Happy test 
-def test_posting_router(post,cur, vectorize_this, context):
+def test_posting_router(post_check,cur, vectorize_this, context):
     q = QuestionStatus(question = "We are running numerous tests files")
-    results = post.posting_question_vector(q)
+    results = post_check.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerous test files") ## Jut to follow the process 
     cur.execute.assert_called_once()
     sql,params = cur.execute.call_args[0]
@@ -220,56 +220,56 @@ def test_posting_router(post,cur, vectorize_this, context):
 ## Unhappy tests: 
 
 ## Unhappy test 1: What if the sql call fails 
-def test_sql_call_failure(post, cur, context):
+def test_sql_call_failure(post_check, cur, context):
     q = QuestionStatus(question = "We are running numerous tests files") 
     cur.execute.side_effect = Exception("db down")
     with pytest.raises(Exception, match="db down") as exc:
-        post.posting_question_vector(q)
+        post_check.posting_question_vector(q)
 
     context.assert_not_called() ## Making sure the context creater is not called 
 
 ## Unhappy test 2: 
-def test_vectorize_question_fails(post,cur, vectorize_this):
+def test_vectorize_question_fails(post_check,cur, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files") 
-    post.vectorize_this.side_effect = Exception("failed to vectorize")
+    post_check.vectorize_this.side_effect = Exception("failed to vectorize")
     with pytest.raises(Exception, match = "failed to vectorize"):
-        post.posting_question_vector(q)
+        post_check.posting_question_vector(q)
     cur.execute.assert_not_called() ## The context is not called 
 
 ## Unhappy test 3 : 
-def test_fetchall_returns_nothing(post,cur, context):
+def test_fetchall_returns_nothing(post_check,cur, context):
     q = QuestionStatus(question = "We are running numerous tests files")
     cur.fetchall.return_value = []
-    result = post.posting_question_vector(q)
+    result = post_check.posting_question_vector(q)
     context.assert_called_once_with({"results" :[]}, q)
     assert result == {"output": context.return_value}
 
 ## Unhappy test 4: 
-def test_fetchall_fails(post, cur, context):
+def test_fetchall_fails(post_check, cur, context):
     q = QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.side_effect = Exception("failed fetching")
     with pytest.raises(Exception, match = "failed fetching"):
-        post.posting_question_vector(q) 
+        post_check.posting_question_vector(q) 
     context.assert_not_called()
 
 
 ### Unhappy test 5: Context Creater generates the error 
-def test_failed_context_creater(post, cur):
+def test_failed_context_creater(post_check, cur):
     q =QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.return_value = [sample_output] ## Sample output is given 
-    post.context_creater.side_effect = Exception("failed context")
+    post_check.context_creater.side_effect = Exception("failed context")
     with pytest.raises(Exception, match = "failed context"):
-        post.posting_question_vector(q)
-    post.context_creater.assert_called_once()
+        post_check.posting_question_vector(q)
+    post_check.context_creater.assert_called_once()
 
 
 ### Function test: Documents endpoint 
 ### Happy test : checking if the documents function runs smoothly
 
-def test_documents(post, cur):
+def test_documents(post_check, cur):
     sample_return = ("abc-123", "abc.pdf", "uploaded")
     cur.fetcahll.return_value == [sample_return]
-    results = post.documents()
+    results = post_check.documents()
     sql, params = cur.execute.call_args[0]
     assert "select file_id" in sql.lower()
     assert "from documents" in sql.lower()
@@ -277,36 +277,36 @@ def test_documents(post, cur):
 
 ### Unhappy test 1: what if fetchall returns nothing 
 
-def test_fetchall_returns_nothing(post, cur):
+def test_fetchall_returns_nothing(post_check, cur):
     cur.fetchall.return_value = []
-    results = post.documents()
+    results = post_check.documents()
     cur.execute.assert_called_once()
     assert results == []
 
 ### Unhappy test 2: what if db is down 
-def test_db_down_documents(post,cur):
+def test_db_down_documents(post_check,cur):
     cur.execute.side_effect = Exception("db down")
     with pytest.raises(Exception, match = 'db down'):
-        post.documents()
+        post_check.documents()
     assert cur.fetchall.assert_not_called()
 
 
 ## Unhappy test 4: What if the fetchall fails as well?
-def test_fetchall_fails(post, cur):
+def test_fetchall_fails(post_check, cur):
     cur.fetchall.side_effect = Exception("failed fetching")
     with pytest.raises(Exception, match = "failed fetching"):
-        post.documents()
+        post_check.documents()
     assert cur.fetchall.assert_called_once()
 
 
 ### Mocking the delet object 
 ### Happy test for the delete bojec t
 
-def test_delete_object(post, cur):
+def test_delete_object(post_check, cur):
     file_id = str(uuid.uuid4())
     cur.fetchone.return_value = ("abc.pdf", )
     cur.rowcount = 1
-    results = post.delete_object(file_id)
+    results = post_check.delete_object(file_id)
     calls = cur.execute.call_args_list
     assert "select file_name" in calls[0].args[0].lower() ## Must have this 
     assert calls[0].args[1] == (file_id, )
@@ -315,60 +315,60 @@ def test_delete_object(post, cur):
     assert calls[1].args[1] == (file_id, )
     assert "delete from documents" in calls[2].args[0].lower()
     assert calls[2].args[1] == (file_id, )
-    post.s3.delete_object.assert_called_with(Bucket = "test-bucket", Key = f"uploads/{file_id}/abc.pdf")
+    post_check.s3.delete_object.assert_called_with(Bucket = "test-bucket", Key = f"uploads/{file_id}/abc.pdf")
     assert results == {"deleted":file_id}
 
 ### Unhappy test 1: 
 ### Invalid uuid 
 
-def test_invlaid_uuid_return(post,cur):
+def test_invlaid_uuid_return(post_check,cur):
     with pytest.raises(HTTPException) as e:
-        post.delete_object("no-a-uuid")
+        post_check.delete_object("no-a-uuid")
     assert e.value.status_code == 400
     assert e.value.detail == "Invalid file id"
     cur.execute.assert_not_called()
-    post.connection.commit.assert_not_called()
-    post.s3.delete_object.assert_not_called()
+    post_check.connection.commit.assert_not_called()
+    post_check.s3.delete_object.assert_not_called()
 
 ## Unhappy test 2: 
 ### Cur fetch one returns None: 
 
-def test_cur_fetchone_returns_none(post,cur):
+def test_cur_fetchone_returns_none(post_check,cur):
     cur.fetchone.return_value = None
     with pytest.raises(HTTPException) as exc:
-        post.delete_object(str(uuid.uuid4()))
+        post_check.delete_object(str(uuid.uuid4()))
     assert exc.value.status_code == 404
     assert exc.value.detail == "Document not found"
     assert cur.execute.call_count == 1
-    post.connection.commit.assert_not_called()
-    post.s3.delete_object.assert_not_called() 
+    post_check.connection.commit.assert_not_called()
+    post_check.s3.delete_object.assert_not_called() 
 
 ### Unhappy test 3: 
 ### Eventhough fetchone returns a rwo the callcount == 0 
 
-def test_callcount_is_zero(post,cur):
+def test_callcount_is_zero(post_check,cur):
     cur.fetchone.return_value = ("abc.pdf",)
     cur.rowcount = 0
     with pytest.raises(HTTPException) as exc:
-        post.delete_object(str(uuid.uuid4()))
+        post_check.delete_object(str(uuid.uuid4()))
     assert exc.value.status_code == 404 
     assert exc.value.detail == "Document not found"
     cur.fetchone.assert_called_once()
-    post.connection.rollback.assert_called_once()
-    post.connection.commit.assert_not_called()
-    post.s3.delete_object.assert_not_called() 
+    post_check.connection.rollback.assert_called_once()
+    post_check.connection.commit.assert_not_called()
+    post_check.s3.delete_object.assert_not_called() 
 
 ### Unhappy test 4: 
 ### What if the db fails
 
-def test_db_fails_to_load(post,cur):
+def test_db_fails_to_load(post_check,cur):
     cur.fetchone.return_value = ("abc.pdf", )
     cur.execute.side_effect = [None, Exception("boom")]
     with pytest.raises(HTTPException) as exc:
-        post.delete_object(str(uuid.uuid4()))
+        post_check.delete_object(str(uuid.uuid4()))
     assert exc.value.status_code == 500
     assert exc.value.detail == "Deleting document failed"
     cur.fetchone.assert_called_once()
-    post.connection.rollback.assert_called_once()
-    post.connection.commit.assert_not_called()
-    post.s3.delete_object.assert_not_called()     
+    post_check.connection.rollback.assert_called_once()
+    post_check.connection.commit.assert_not_called()
+    post_check.s3.delete_object.assert_not_called()     
