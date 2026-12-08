@@ -80,11 +80,14 @@ def process_file(bucket_name:str, key:str) -> None:
         if not text:
             print(f"no text found in {key}")
         chunks = chunk_text(text)
+        if not chunks:
+            print(f"no text found in {key}")
+            return 
         vectors = vectorize_chunks(chunks)
         register_into_database(chunks,vectors, file_id, file_name)
 
-        print(f"For the text with size {len(text)} total of {len(chunks[0])} chunks have been created")
-        print(f"For the text with size {len(text)} total of {len(vectors[0])} vectors have been created")
+        # print(f"For the text with size {len(text)} total of {len(chunks[0])} chunks have been created")
+        # print(f"For the text with size {len(text)} total of {len(vectors[0])} vectors have been created")
 def main():
     while True: 
         respones = sqs.receive_message(
