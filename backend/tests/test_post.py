@@ -267,13 +267,13 @@ def test_failed_context_creater(post_check, cur, context):
 
 def test_documents(post_check, cur):
     sample_return = ("abc-123", "abc.pdf", "uploaded")
-    cur.fetcahll.return_value == [sample_return]
+    cur.fetchall.return_value = [sample_return]
     results = post_check.documents()
-    sql, params = cur.execute.call_args[0]
+    sql = cur.execute.call_args[0][0]
     assert "select file_id" in sql.lower()
     assert "from documents" in sql.lower()
-    assert results == [{"file_id":"abc-123", "file_name":"abc.pdf", "status":"uploaded"}]
-
+    # assert results == [{"file_id":"abc-123", "file_name":"abc.pdf", "status":"uploaded"}]
+    assert results == [{"file_id":r[0], "file_name":r[1], "status":r[2]} for r in [sample_return]]
 ### Unhappy test 1: what if fetchall returns nothing 
 
 def test_fetchall_returns_nothing(post_check, cur):
