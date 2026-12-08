@@ -199,7 +199,7 @@ def context(post_check,monkeypatch):
 ### Happy test 
 def test_posting_router(post_check,cur, vectorize_this, context):
     sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
-    q = QuestionStatus(question = "We are running numerous test files")
+    q = post_check.QuestionStatus(question = "We are running numerous test files")
     cur.fetchall.return_value = [sample_output]
     results = post_check.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerous test files") ## Jut to follow the process 
@@ -218,7 +218,7 @@ def test_posting_router(post_check,cur, vectorize_this, context):
 
 ## Unhappy test 1: What if the sql call fails 
 def test_sql_call_failure(post_check, cur, context):
-    q = QuestionStatus(question = "We are running numerous tests files") 
+    q = post_check.QuestionStatus(question = "We are running numerous tests files") 
     cur.execute.side_effect = Exception("db down")
     with pytest.raises(Exception, match="db down") as exc:
         post_check.posting_question_vector(q)
@@ -227,7 +227,7 @@ def test_sql_call_failure(post_check, cur, context):
 
 ## Unhappy test 2: 
 def test_vectorize_question_fails(post_check,cur, vectorize_this):
-    q = QuestionStatus(question = "We are running numerous tests files") 
+    q = post_check.QuestionStatus(question = "We are running numerous tests files") 
     vectorize_this.side_effect = Exception("failed to vectorize")
     with pytest.raises(Exception, match = "failed to vectorize"):
         post_check.posting_question_vector(q)
@@ -235,7 +235,7 @@ def test_vectorize_question_fails(post_check,cur, vectorize_this):
 
 ## Unhappy test 3 : 
 def test_fetchall_returns_nothing(post_check,cur, context):
-    q = QuestionStatus(question = "We are running numerous tests files")
+    q = post_check.QuestionStatus(question = "We are running numerous tests files")
     cur.fetchall.return_value = []
     result = post_check.posting_question_vector(q)
     context.assert_called_once_with({"results" :[]}, q)
@@ -243,7 +243,7 @@ def test_fetchall_returns_nothing(post_check,cur, context):
 
 ## Unhappy test 4: 
 def test_fetchall_fails(post_check, cur, context):
-    q = QuestionStatus(question = "We are running numerious test files")
+    q = post_check.QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.side_effect = Exception("failed fetching")
     with pytest.raises(Exception, match = "failed fetching"):
         post_check.posting_question_vector(q) 
@@ -253,7 +253,7 @@ def test_fetchall_fails(post_check, cur, context):
 ### Unhappy test 5: Context Creater generates the error 
 def test_failed_context_creater(post_check, cur, context):
     sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
-    q =QuestionStatus(question = "We are running numerious test files")
+    q =post_check.QuestionStatus(question = "We are running numerious test files")
     cur.fetchall.return_value = [sample_output] ## Sample output is given 
     context.side_effect = Exception("failed context")
     with pytest.raises(Exception, match = "failed context"):
