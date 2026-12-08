@@ -196,10 +196,10 @@ def context(post_check,monkeypatch):
 
 
 ### Setting up the sample output 
-sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
 
 ### Happy test 
-def test_posting_router(post_check,cur, vectorize_this, context, sample_output):
+def test_posting_router(post_check,cur, vectorize_this, context):
+    sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
     q = QuestionStatus(question = "We are running numerous test files")
     results = post_check.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerous test files") ## Jut to follow the process 
@@ -229,7 +229,7 @@ def test_sql_call_failure(post_check, cur, context):
 ## Unhappy test 2: 
 def test_vectorize_question_fails(post_check,cur, vectorize_this):
     q = QuestionStatus(question = "We are running numerous tests files") 
-    post_check.vectorize_this.side_effect = Exception("failed to vectorize")
+    vectorize_this.side_effect = Exception("failed to vectorize")
     with pytest.raises(Exception, match = "failed to vectorize"):
         post_check.posting_question_vector(q)
     cur.execute.assert_not_called() ## The context is not called 
