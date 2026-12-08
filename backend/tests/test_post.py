@@ -201,6 +201,7 @@ def context(post_check,monkeypatch):
 def test_posting_router(post_check,cur, vectorize_this, context):
     sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
     q = QuestionStatus(question = "We are running numerous test files")
+    cur.fetchall.return_value = [sample_output]
     results = post_check.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerous test files") ## Jut to follow the process 
     cur.execute.assert_called_once()
@@ -210,8 +211,7 @@ def test_posting_router(post_check,cur, vectorize_this, context):
     assert params == (VECTORS,VECTORS)
 
     ## Checking if the sample output matches what needs to be sent to the context creater 
-    rows = [sample_output]
-    similar_details = {"results" : [{"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in rows]}
+    similar_details = {"results" : [{"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in cur.fetchall.return_value]}
     context.assert_called_once_with(similar_details, q) ## Making sure the context is called 
     assert results == {"output": context.return_value} ##
 
@@ -287,7 +287,7 @@ def test_db_down_documents(post_check,cur):
     cur.execute.side_effect = Exception("db down")
     with pytest.raises(Exception, match = 'db down'):
         post_check.documents()
-    assert cur.fetchall.assert_not_called()
+    cur.fetchall.assert_not_called()
 
 
 ## Unhappy test 4: What if the fetchall fails as well?
