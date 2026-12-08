@@ -10,6 +10,7 @@ import importlib
 import uuid
 import psycopg2
 from backend.app.routes.post import QuestionStatus
+from backend.app.routes.valid import validate_file
 
 ## Helpers : 
 ### Helper 1: Fresh fake module on every single run 
@@ -83,7 +84,7 @@ async def test_upload_success(post_check, cur, upload): ## Mocking the posting r
 ## Happy test : testing whether the validate_file returns proper files or not 
 @pytest.mark.asyncio
 async def test_validate_file(upload):
-    data, data_type = await post_check.validate_file(upload)
+    data, data_type = await validate_file(upload)
     assert data == b"data"
     assert data_type == "application/pdf"
 
