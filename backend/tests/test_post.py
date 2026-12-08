@@ -199,8 +199,8 @@ def context(post_check,monkeypatch):
 sample_output = ("1a2b3c",2,"sample output check",0.25,"abc-123.pdf")
 
 ### Happy test 
-def test_posting_router(post_check,cur, vectorize_this, context):
-    q = QuestionStatus(question = "We are running numerous tests files")
+def test_posting_router(post_check,cur, vectorize_this, context, sample_output):
+    q = QuestionStatus(question = "We are running numerous test files")
     results = post_check.posting_question_vector(q)
     vectorize_this.assert_called_once_with("We are running numerous test files") ## Jut to follow the process 
     cur.execute.assert_called_once()
