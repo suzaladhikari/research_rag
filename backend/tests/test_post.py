@@ -294,7 +294,7 @@ def test_fetchall_fails(post_check, cur):
     cur.fetchall.side_effect = Exception("failed fetching")
     with pytest.raises(Exception, match = "failed fetching"):
         post_check.documents()
-    assert cur.fetchall.assert_called_once()
+    cur.fetchall.assert_called_once()
 
 
 ### Mocking the delet object 
