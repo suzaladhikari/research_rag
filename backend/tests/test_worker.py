@@ -83,7 +83,7 @@ def test_what_work_gives_to_register_into_database(mocks):
 ### Test 3 : Checking if the process_file notifies if the s3 fails to download the file 
 def test_process_file_notifies_s3_failure(mocks):
     mocks.s3.download_file.side_effect = Exception("Boom!") ## It raises the exception "Boom" instead of returning. This creates wllows to test if the process file works or not 
-    with pytest.raises(Exception, "Boom!"):  ###Exception check 
+    with pytest.raises(Exception, match="Boom!"):  ###Exception check 
         process_file(BUCKET, KEY) ## Checks if the process file fails or not 
     mocks.register.assert_not_called()  ## If the worker calls the register_into_databse then the given featuer fails 
 
