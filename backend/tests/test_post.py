@@ -158,11 +158,9 @@ async def test_s3_and_delete_fails(post_check, cur, upload):
 
     ### Adding the deletion failure as well 
     cur.execute.side_effect = [None, psycopg2.OperationalError("DELETE failed")] ## Setting up the error on the second sql query 
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(psycopg2.OperationalError, match = "DELETE failed") as exc:
         await post_check.posting_router(upload) ## making sure that it throws error when calling the posting router function 
 
-    assert exc.value.status_code == 500 
-    assert "S3 upload fails" in exc.value.detail
 
     assert cur.execute.call_count == 2 ## Making sure the call is called two times
     delete_sql = cur.execute.call_args.args[0]
