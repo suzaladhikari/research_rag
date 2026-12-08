@@ -138,7 +138,7 @@ async def test_failed_non_client_error(post_check, cur, upload):
         await post_check.posting_router(upload)
 
     assert exc.value.status_code == 500
-    assert "S3 upload fails" in exc.value.detail
+    assert "S3 upload failed" in exc.value.detail
 
 
     ### The whole process should first insert the document and if not done then it should also remove the document
@@ -147,7 +147,7 @@ async def test_failed_non_client_error(post_check, cur, upload):
     assert "INSERT INTO documents" in sqls[0] ## Insert should be done
     assert "DELETE FROM documents" in sqls[1] ## Delete should be done 
 
-    assert cur.connection.commit.count == 2 ## Those two sql commits should be done 
+    assert post_check.connection.commit.call_count == 2 ## Those two sql commits should be done 
 
 ### Unhappy test 5: s3 fails and the cleanup fails as well 
 
