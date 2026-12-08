@@ -44,7 +44,9 @@ def mocks(monkeypatch): ## The pytest.fixture tells to run this setup function w
     monkeypatch.setattr(worker, "chunk_text", MagicMock(return_value = CHUNKS)) ## Return chunks by doing the same job that the worker.chunk_text does 
     monkeypatch.setattr(worker, "vectorize_chunks", MagicMock(return_value = VECTORS)) ##Return the vectors 
     monkeypatch.setattr(worker, "register_into_database", register) ## register gets called whenever the worker.regsiter_into_database gets called.
+    monkeypatch.setattr(worker, "sentence_model", MagicMock(encode=MagicMock(return_value=VECTORS)))
     ns.s3, ns.cur, ns.register = s3,cur, register 
+    
 
     return ns 
 
