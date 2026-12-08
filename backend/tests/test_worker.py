@@ -1,12 +1,20 @@
 
 # backend/tests/test_worker.py
 
-from unittest.mock import MagicMock ## Mocking the AWS by fake s3 and sqs services
-import pytest ## To test each function
-from backend.app import worker ## Impprted a file 
+import sys
+from unittest.mock import MagicMock
+import pytest
+
+sys.modules["sentence_transformers"] = MagicMock()
+sys.modules["pgvector"] = MagicMock()
+sys.modules["pgvector.psycopg2"] = MagicMock()
+
+import psycopg2
+psycopg2.connect = MagicMock()
+
+from backend.app import worker
 from backend.app.worker import process_file
 from fastapi import HTTPException
-
 
 ### Setting up the mocked varibales 
 BUCKET = "test_bucket"

@@ -85,25 +85,29 @@ def process_file(bucket_name:str, key:str) -> None:
 
         print(f"For the text with size {len(text)} total of {len(chunks[0])} chunks have been created")
         print(f"For the text with size {len(text)} total of {len(vectors[0])} vectors have been created")
-while True: 
-    respones = sqs.receive_message(
-        QueueUrl = SQS_URL,  ## Extracting the message from the given queue
-        MaxNumberOfMessages = 5,  ## Maximum number of message to pollout at once
-        WaitTimeSeconds = 20 ## Total Wait time 
-    )
-    for msg in respones.get("Messages", []):
-        body = json.loads(msg["Body"])
-    ### Skipping the one time test message that s3 sends 
-        if body.get("Event") == 's3:TestEvent':
-            sqs.delete_message(QueueUrl = SQS_URL, ReceiptHandle = msg["ReceiptHandle"] )
-            continue
+def main():
+    while True: 
+        respones = sqs.receive_message(
+            QueueUrl = SQS_URL,  ## Extracting the message from the given queue
+            MaxNumberOfMessages = 5,  ## Maximum number of message to pollout at once
+            WaitTimeSeconds = 20 ## Total Wait time 
+        )
+        for msg in respones.get("Messages", []):
+            body = json.loads(msg["Body"])
+        ### Skipping the one time test message that s3 sends 
+            if body.get("Event") == 's3:TestEvent':
+                sqs.delete_message(QueueUrl = SQS_URL, ReceiptHandle = msg["ReceiptHandle"] )
+                continue
 
-        ### Looping through the sqs messages
+            ### Looping through the sqs messages
 
-        for record in body["Records"]:
-            bucket_name = record['s3']['bucket']['name']## Extracting the name of the bucket
-            uploaded_file = record['s3']['object']['key'] ## Name of the file
-            key = urllib.parse.unquote_plus(uploaded_file) ## This will give the format of  filename the way it is stored in the s3 
-            process_file(bucket_name, key)
+            for record in body["Records"]:
+                bucket_name = record['s3']['bucket']['name']## Extracting the name of the bucket
+                uploaded_file = record['s3']['object']['key'] ## Name of the file
+                key = urllib.parse.unquote_plus(uploaded_file) ## This will give the format of  filename the way it is stored in the s3 
+                process_file(bucket_name, key)
 
-        sqs.delete_message(QueueUrl=SQS_URL, ReceiptHandle=msg["ReceiptHandle"])
+            sqs.delete_message(QueueUrl=SQS_URL, ReceiptHandle=msg["ReceiptHandle"])
+
+while __name__ == '__main__':
+    main()
