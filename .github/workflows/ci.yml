@@ -1,7 +1,5 @@
 name: "CI" ## Name of the workflow is CI meaning it checks the code 
-on: 
-    push: 
-        branches: ['main'] ## every push to main starts a new workflow run.
+on: ["push", "pull_request"]
 
 jobs:
     check:
