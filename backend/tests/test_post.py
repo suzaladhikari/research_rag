@@ -116,19 +116,18 @@ async def test_db_insert_fails(post_check, cur, upload): ##What if the test db i
 
 @pytest.mark.asyncio
 async def test_failed_s3_put_object(post_check,cur,upload):
-    post_check.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject")
+    post_check.s3.put_object.side_effect = ClientError({"Error": {"Code": "500", "Message": "boom"}}, "PutObject") ## S3 fails in here 
 
     with pytest.raises(HTTPException) as exc:
         await post_check.posting_router(upload) ## Lets see what it returns 
 
-    assert exc.value.status_code == 500
-
+    assert exc.value.status_code == 500 ## Error is raised 
     assert "S3 upload failed" in exc.value.detail
 
     delete_sql, delete_params = cur.execute.call_args[0]
     assert "DELETE FROM documents" in delete_sql
     assert delete_params == ("abc-123", ) ## The follwoing tuple should be deleted 
-    assert post_check.connection.commit.count ==2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
+    assert post_check.connection.commit.call_count == 2  ## Two times commit should be done 1. successfull additon to the documents and sucssesful removal from the documents.
 
 
 ## Unhappy test 3:Check for the botocore errors 
@@ -148,7 +147,7 @@ async def test_failed_non_client_error(post_check, cur, upload):
     assert "INSERT INTO documents" in sqls[0] ## Insert should be done
     assert "DELETE FROM documents" in sqls[1] ## Delete should be done 
 
-    assert post_check.connection.commit.count == 2 ## Those two sql commits should be done 
+    assert cur.connection.commit.count == 2 ## Those two sql commits should be done 
 
 ### Unhappy test 5: s3 fails and the cleanup fails as well 
 
