@@ -10,6 +10,15 @@ resource "aws_iam_role" "github_deploy" {
     name = "github_deploy"
     assume_role_policy = jsonencode({
         Version = "2012-10-17"
+        Statement = [
+            {
+                ## Effect, Actions, and Principal says AWS who can take which action
+                Effect = "Allow" ## Allow the action list belong 
+                Action = "sts:AssumeRoleWithWebIdentity" ## The action that is being permitted which is exchanging an external identity token for temporary AWS credentials 
+                Principal = {Federated = aws_iam_openid_connect_provider.github.arn} ## Tells AWS to trust tokens from the GitHub provider that is set up above.
+                
+            }
+        ]
     })
   
 }
