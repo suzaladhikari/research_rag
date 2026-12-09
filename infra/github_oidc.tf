@@ -8,5 +8,8 @@ resource "aws_iam_openid_connect_provider" "github" {
 ### Creating an IAM role 
 resource "aws_iam_role" "github_deploy" { 
     name = "github_deploy"
+    assume_role_policy = jsonencode({
+        Version = "2012-10-17"
+    })
   
 }
