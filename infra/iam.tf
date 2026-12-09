@@ -51,7 +51,7 @@ resource "aws_iam_role" "ecs_execution" {
   })
 }
 ## What does the IAM role do actually ?
-resource "aws_iam_role_attachment" "ecs_execution" { ## What kind of permission does ECS gets
+resource "aws_iam_role_policy_attachment" "ecs_execution" { ## What kind of permission does ECS gets
     role = aws_iam_role.ecs_execution.id
     policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 } ## We used aws_iam_role_attachment because the ecs execution already exists 
