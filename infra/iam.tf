@@ -1,3 +1,7 @@
+### Creating user policy in order to let IAM read the cloud logs 
+resource "aws_iam_user_policy" "terraform_logs" {
+  
+}
 resource "aws_iam_role" "app_task" { ## If this is accessed or used in the task defination then following permission is granted 
     name = "research-rag-app-permissions"
     assume_role_policy = jsonencode({
