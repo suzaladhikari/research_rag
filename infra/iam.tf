@@ -1,7 +1,7 @@
 ### Creating user policy in order to let IAM read the cloud logs 
 resource "aws_iam_user_policy" "terraform_logs" {
   name = "terraform-logs-tags"
-  user = "eventgateway-dev"
+  user = "event-gateway-dev"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -57,7 +57,7 @@ resource "aws_iam_role" "ecs_execution" {
     Statement = [{
         Effect = "Allow"
         Principal = {
-            Service = "ecs-task.amazonaws.com" ## Who is allowed to use this role - ECS
+            Service = "ecs-tasks.amazonaws.com" ## Who is allowed to use this role - ECS
         }
         Action = "sts:AssumeRole"
     }]
