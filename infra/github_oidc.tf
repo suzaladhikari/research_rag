@@ -32,5 +32,10 @@ resource "aws_iam_role" "github_deploy" {
 }
 resource "aws_iam_role_policy" "github-permissions" {
     ## What github can do !
+    name = "what-github-can-do"
+    role = aws_iam_role.github_deploy.id
+    policy = jsonencode({
+        
+    })
   
 }
