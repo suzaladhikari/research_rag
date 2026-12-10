@@ -5,7 +5,9 @@ resource "aws_iam_user_policy" "terraform_logs" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-        
+        Effect = "Allow"
+        Action = ["logs:ListTagsForResource", "logs:TagResource", "logs:UntagResource"]
+        Resource = "arn:aws:logs:us-east-1:871640285396:log-group:*"
     }]
   })
 }
