@@ -30,3 +30,7 @@ resource "aws_iam_role" "github_deploy" {
     })
   
 }
+resource "aws_iam_role_policy" "github-permissions" {
+    ## What github can do !
+  
+}
