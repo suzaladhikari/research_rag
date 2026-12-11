@@ -81,6 +81,13 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
                 "ecs:DescribeTaskDefinition" ## 
             ]
             Resource = ["*"]
+        },
+        {
+            Effect = "Allow"
+            Action = [
+                
+            ]
+            Resource = ["*"]
         }
     ]
   })
