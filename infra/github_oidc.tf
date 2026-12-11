@@ -30,7 +30,7 @@ resource "aws_iam_role" "github_deploy" {
     })
   
 }
-resource "aws_iam_role_policy" "github-permissions" {
+resource "aws_iam_role_policy" "github-ecr-push" {
     ## What github can do !
     name = "what-github-can-do"
     role = aws_iam_role.github_deploy.id
@@ -64,5 +64,9 @@ resource "aws_iam_role_policy" "github-permissions" {
         ]
         
     })
+  
+}
+
+resource "aws_iam_role_policy" "github-ecs-deploy" {
   
 }
