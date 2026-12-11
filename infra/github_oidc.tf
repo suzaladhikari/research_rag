@@ -32,8 +32,8 @@ resource "aws_iam_role" "github_deploy" {
 }
 resource "aws_iam_role_policy" "github-ecr-push" {
     ## What github can do !
-    name = "what-github-can-do"
-    role = aws_iam_role.github_deploy.id
+    name = "github-ecr-push"
+    role = aws_iam_role.github_deploy.name
     policy = jsonencode({
         Version = "2012-10-17"
         Statement = [
@@ -68,5 +68,17 @@ resource "aws_iam_role_policy" "github-ecr-push" {
 }
 
 resource "aws_iam_role_policy" "github-ecs-deploy" {
-  
+  name = "github-ecs_deploy"
+  role = aws_iam_role.github_deploy.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+        {
+            Effect = "Allow"
+            Action = [
+                
+            ]
+        }
+    ]
+  })
 }
