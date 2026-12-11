@@ -46,7 +46,10 @@ resource "aws_iam_role_policy" "github-permissions" {
             {
                 ## Statement 2: Allowsing the 
                 Effect = "Allow"
-                Action = []
+                Action = [
+                    "ecr:BatchCheckLayerAvailablity", ## While creating the new image it uses the same layer from v1 and then updates the new layer by adding them 
+                    "ecr:BatchGetImage" ## Checks if the layers are there or not already if they are there it skips it 
+                ]
                 Resource = [
                     aws_ecr_repository.api.arn, 
                     aws_ecr_repository.ui.arn, 
