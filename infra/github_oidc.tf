@@ -17,7 +17,7 @@ resource "aws_iam_role" "github_deploy" {
                 Action = "sts:AssumeRoleWithWebIdentity" ## The action that is being permitted which is exchanging an external identity token for temporary AWS credentials 
                 Principal = {Federated = aws_iam_openid_connect_provider.github.arn} ## Tells AWS to trust tokens from the GitHub provider that is set up above.
                 Condition = {
-                    ## Setting up the condition 
+                    ## Setting up the Trust policy  
                     StringEquals = {
                         "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" ## The aud part of the openid_connect_provider should be equal to the the sts.amazon.com
                     }
@@ -35,6 +35,14 @@ resource "aws_iam_role_policy" "github-permissions" {
     name = "what-github-can-do"
     role = aws_iam_role.github_deploy.id
     policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [
+            {
+                Effect = "Allow"
+                Action = "ecr:GetAuthorizationToken"
+                Resource = "*"
+            }
+        ]
         
     })
   
