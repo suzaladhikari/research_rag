@@ -76,8 +76,11 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
         {
             Effect = "Allow"
             Action = [
-                
+                ## Here task defintion never changes only what :latest points to changes
+                "ecs:RegisterTaskDefinition", ## Register a new task definition revision that references the new ECR image tag. 
+                "ecs:DescribeTaskDefinition" ## 
             ]
+            Resource = ["*"]
         }
     ]
   })
