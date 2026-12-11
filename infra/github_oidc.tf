@@ -38,9 +38,20 @@ resource "aws_iam_role_policy" "github-permissions" {
         Version = "2012-10-17"
         Statement = [
             {
+                ## Statement 1: Allow the workflow to get an ECR login token for Docker.
                 Effect = "Allow"
                 Action = "ecr:GetAuthorizationToken"
                 Resource = "*"
+            },
+            {
+                ## Statement 2: Allowsing the 
+                Effect = "Allow"
+                Action = []
+                Resource = [
+                    aws_ecr_repository.api.arn, 
+                    aws_ecr_repository.ui.arn, 
+                    aws_ecr_repository.worker.arn 
+                ]
             }
         ]
         
