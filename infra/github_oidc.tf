@@ -80,6 +80,7 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
                 "ecs:RegisterTaskDefinition", ## Register a new task definition revision that references the new ECR image tag. 
                 "ecs:DescribeTaskDefinition" ## 
             ]
+
             Resource = ["*"]
         },
         {
@@ -87,7 +88,10 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
             Action = [
                 "iam:PassRole" ## Giving permission to ecs to use the task roles that is used in each task definition 
             ]
-            Resource = ["*"]
+            Resource = [
+                    aws_iam_role.ecs_execution.arn, 
+                    aws_iam_role.app_task.arn
+                ]
         },
         {
             Effect = "Allow"
