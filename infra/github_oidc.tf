@@ -49,7 +49,7 @@ resource "aws_iam_role_policy" "github-ecr-push" {
                 Action = [
                     "ecr:BatchCheckLayerAvailablity", ## While creating the new image it uses the same layer from v1 and then updates the new layer by adding them 
                     "ecr:BatchGetImage", ## Checks if the layers are there or not already if they are there it skips it 
-                    "ecr:InitialLayerUpload", ## Start uploading for a missing layer 
+                    "ecr:InitiateLayerUpload", ## Start uploading for a missing layer 
                     "ecr:UploadLayerPart", ## Sends teh layer's bytes in chunks
                     "ecr:CompleteLayerUpload", ## Finalize the layer upload
                     "ecr:PutImage" ##Published the image
@@ -86,6 +86,14 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
             Effect = "Allow"
             Action = [
                 "iam:PassRole" ## Giving permission to ecs to use the task roles that is used in each task definition 
+            ]
+            Resource = ["*"]
+        },
+        {
+            Effect = "Allow"
+            Action = [
+                "ecs:UpdateService", ## Creates the new task by replacing the old ones 
+                "ecs:DescribeServices" ## Chceks how is the task creation going on ? 
             ]
             Resource = ["*"]
         }
