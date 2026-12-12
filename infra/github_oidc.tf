@@ -85,7 +85,7 @@ resource "aws_iam_role_policy" "github-ecs-deploy" {
         {
             Effect = "Allow"
             Action = [
-                
+                "iam:PassRole" ## Giving permission to ecs to use the task roles that is used in each task definition 
             ]
             Resource = ["*"]
         }
