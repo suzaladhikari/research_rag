@@ -25,4 +25,6 @@ permissions:
     contents: read ## Permission to read the file in the github repo 
 env:
     AWS_REGION: us-east-1 ## This is the region 
-    ECS_CLUSTER: 
+    ECS_CLUSTER: research-rag-cluster ## This is the cluster where ECS is based 
+    ROLE_ARN: ${{vars.AWS_ROLE_ARN}} ## It uses the iam role policy assigned under the given role arn and uses the permissions 
+
