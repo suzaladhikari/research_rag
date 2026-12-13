@@ -15,4 +15,8 @@ jobs:
 
 ### Creating the cd pipeline that takes the commit that passed CI, and then building and pushing images for api, ui, and worker, then telling ECS to rpelace the running tasks so they pick up those images 
 name: cd
-
+on: ## Defines what triggers this workflow 
+    workflow_run: 
+        workflows: ["CI"] ## It triggers with the CI workflow once it passes 
+        types: [completed] ## If the CI pipeline is completed
+        branches: [main] ## It only takes care of what is running in the CI branch 
