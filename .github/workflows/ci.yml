@@ -20,3 +20,9 @@ on: ## Defines what triggers this workflow
         workflows: ["CI"] ## It triggers with the CI workflow once it passes 
         types: [completed] ## If the CI pipeline is completed
         branches: [main] ## It only takes care of what is running in the CI branch 
+permissions: 
+    id-token: write  ## Requests the token from the github 
+    contents: read ## Permission to read the file in the github repo 
+env:
+    AWS_REGION: us-east-1 ## This is the region 
+    ECS_CLUSTER: 
