@@ -33,3 +33,6 @@ jobs:
     deploy: 
         if: ${{github.event.workflow_run.conclusion == 'success'}}  
         ## Deploy only if the CI run is successful 
+        runs-on: ubuntu-latest  ## Only runs on ubuntu latest 
+        steps:
+            
