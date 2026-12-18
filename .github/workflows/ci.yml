@@ -14,7 +14,7 @@ jobs:
             - run: python -m pytest backend/tests -v
 
 ### Creating the cd pipeline that takes the commit that passed CI, and then building and pushing images for api, ui, and worker, then telling ECS to rpelace the running tasks so they pick up those images 
-name: cd
+name: "CD"
 on: ## Defines what triggers this workflow 
     workflow_run: 
         workflows: ["CI"] ## It triggers with the CI workflow once it passes 
@@ -40,7 +40,13 @@ jobs:
                 ref: ${{github.event.workflow_run.head_sha}} ## Specifies which commit to exactly download 
             - uses: aws-actions/configure-aws-credentials@v4 ## Authenticating with AWS 
               with: 
-                role-to-assume: ${{env.ROLE_ARN}}
+                role-to-assume: ${{env.ROLE_ARN}} 
                 aws_region: ${{ env.AWS_REGION}}
+            - id: ecr 
+              uses: aws-actions/amazon-ecr-login@v2 ## This steps logs docker into ecr so that docker can push and pull container images 
+              
+
+
+
 
             
