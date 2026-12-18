@@ -35,4 +35,12 @@ jobs:
         ## Deploy only if the CI run is successful 
         runs-on: ubuntu-latest  ## Only runs on ubuntu latest 
         steps:
+            - uses: actions/checkout@v4 
+              with: 
+                ref: ${{github.event.workflow_run.head_sha}} ## Specifies which commit to exactly download 
+            - uses: aws-actions/configure-aws-credentials@v4 ## Authenticating with AWS 
+              with: 
+                role-to-assume: ${{env.ROLE_ARN}}
+                aws_region: ${{ env.AWS_REGION}}
+
             
