@@ -57,6 +57,9 @@ jobs:
                 docker build -t $REGISTRY/resaerch-rag-worker:$TAG ./worker 
                 docker push $REGISTRY/research-rag-worker:$TAG
 
+                docker build -t $REGISTRY/resaerch-rag-ui:$TAG ./ui 
+                docker push $REGISTRY/research-rag-ui:$TAG
+
             ## So we builkd the docker image using the docker file and giving it a name and then push that image to the ecr location and each time the image will have the new name starting after : 
                 
 
