@@ -80,7 +80,14 @@ jobs:
                 task-defintion: infra/task-def-worker.json
                 container-name: worker-container 
                 image: ${{steps.build.outputs.worker_image}}
-                
+
+            - name: Render UI
+              id: render_ui
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-defintion: infra/task-def-ui.json
+                container-name: ui-container 
+                image: ${{steps.build.outputs.ui_image}}
 
 
             ## So we builkd the docker image using the docker file and giving it a name and then push that image to the ecr location and each time the image will have the new name starting after : 
