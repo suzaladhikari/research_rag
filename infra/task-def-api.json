@@ -9,7 +9,18 @@
     "contianerDefinitons": [
         {
             "name": "api-container",
-            "image": "871640285396.dkr.ecr.us-east-1.amazonaws.com/research-rag-api:latest"
+            "image": "871640285396.dkr.ecr.us-east-1.amazonaws.com/research-rag-api:latest",
+            "portMappings":[
+                {"containerPort":8000, "protocol": "tcp"}
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/research-rag-api",
+                    "awslogs-region": "us-east-1",
+                    "awslogs-stream-prefix": "api"
+                }
+            }
 
         }
     ]
