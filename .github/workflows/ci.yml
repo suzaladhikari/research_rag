@@ -31,7 +31,7 @@ env:
 jobs: 
 ## Starting the job 
     deploy: 
-        if: ${{github.event.workflow_run.conclusion == 'success'}}  
+        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }} 
         ## Deploy only if the CI run is successful 
         runs-on: ubuntu-latest  ## Only runs on ubuntu latest 
         steps:
@@ -91,14 +91,14 @@ jobs:
             - name: Deploy API 
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
               with:
-                task-definition: ${{steps.render_api.outputs.task_defintion}}
+                task-definition: ${{steps.render_api.outputs.task_definition}}
                 service: api 
                 cluster: research-rag-cluster
                 wait-for-service-stability: true 
             - name: Deploy UI 
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
               with:
-                task-definition: ${{steps.render_ui.outputs.task_defintion}}
+                task-definition: ${{steps.render_ui.outputs.task_definition}}
                 service: ui 
                 cluster: research-rag-cluster
                 wait-for-service-stability: true 
@@ -106,7 +106,7 @@ jobs:
             - name: Deploy Worker 
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
               with:
-                task-definition: ${{steps.render_worker.outputs.task_defintion}}
+                task-definition: ${{steps.render_worker.outputs.task_definition}}
                 service: worker 
                 cluster: research-rag-cluster
                 wait-for-service-stability: true 
