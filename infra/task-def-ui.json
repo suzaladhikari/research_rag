@@ -10,14 +10,14 @@
             "name": "ui-container",
             "image": "871640285396.dkr.ecr.us-east-1.amazonaws.com/research-rag-ui:latest",
             "portMappings":[
-                {"containerPort":8000, "protocol": "tcp"}
+                {"containerPort":8501, "protocol": "tcp"}
             ],
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {
-                    "awslogs-group": "/ecs/research-rag-api",
+                    "awslogs-group": "/ecs/research-rag-ui",
                     "awslogs-region": "us-east-1",
-                    "awslogs-stream-prefix": "api"
+                    "awslogs-stream-prefix": "ui"
                 }
             }
 
