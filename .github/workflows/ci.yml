@@ -103,6 +103,14 @@ jobs:
                 cluster: research-rag-cluster
                 wait-for-service-stability: true 
 
+            - name: Deploy Worker 
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
+              with:
+                task-defintion: ${{steps.render_worker.outpus.task_defintion}}
+                service: worker 
+                cluster: research-rag-cluster
+                wait-for-service-stability: true 
+
 
             ## So we build the docker image using the docker file and giving it a name and then push that image to the ecr location and each time the image will have the new name starting after : 
                 
