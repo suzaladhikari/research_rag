@@ -93,14 +93,14 @@ jobs:
               with:
                 task-definition: ${{steps.render_api.outputs.task_definition}}
                 service: api 
-                cluster: research-rag-cluster
+                cluster: ${{ env.ECS_CLUSTER }}
                 wait-for-service-stability: true 
             - name: Deploy UI 
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
               with:
                 task-definition: ${{steps.render_ui.outputs.task_definition}}
                 service: ui 
-                cluster: research-rag-cluster
+                cluster: ${{ env.ECS_CLUSTER }}
                 wait-for-service-stability: true 
 
             - name: Deploy Worker 
@@ -108,7 +108,7 @@ jobs:
               with:
                 task-definition: ${{steps.render_worker.outputs.task_definition}}
                 service: worker 
-                cluster: research-rag-cluster
+                cluster: ${{ env.ECS_CLUSTER }}
                 wait-for-service-stability: true 
 
 
