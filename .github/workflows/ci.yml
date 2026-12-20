@@ -46,6 +46,7 @@ jobs:
               uses: aws-actions/amazon-ecr-login@v2 ## This steps logs docker into ecr so that docker can push and pull container images 
               ## This steps also produces the output called registry which will later be used ! 
             - name: Build and Push 
+              id: build
               env: 
                 ## These can be used only for the process that will be worked under the build and push 
                 REGISTRY: ${{steps.ecr.outputs.registry}} ## The registry to be used should come from the output 
@@ -59,9 +60,17 @@ jobs:
 
                 docker build -t $REGISTRY/research-rag-ui:$TAG ./ui 
                 docker push $REGISTRY/research-rag-ui:$TAG
+
+                echo "api_image=$REGISTRY/reseaerch-rag-api:$TAG" >> $GITHUB_OUTPUT
+                echo "worker_image=$REGISTRY/research-rag-worker:$TAG" >> $GITHUB_OUTPUT
+                echo "ui_image=$REGISTRY/research-rag-ui:$TAG" >> $GITHUB_OUTPUT
             - name: Render task definiton 
               id: render 
-              uses: 
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-defintion: infra/task-def-api.json
+                container-name: api-container 
+                image: ${{steps.build.outputs.image}}
 
             ## So we builkd the docker image using the docker file and giving it a name and then push that image to the ecr location and each time the image will have the new name starting after : 
                 
