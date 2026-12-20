@@ -1,0 +1,108 @@
+### Creating the cd pipeline that takes the commit that passed CI, and then building and pushing images for api, ui, and worker, then telling ECS to rpelace the running tasks so they pick up those images 
+name: "CD"
+on: ## Defines what triggers this workflow 
+    workflow_run: 
+        workflows: ["CI"] ## It triggers with the CI workflow once it passes 
+        types: [completed] ## If the CI pipeline is completed
+        branches: [main] ## It only takes care of what is running in the CI branch 
+permissions: 
+    id-token: write  ## Requests the token from the github 
+    contents: read ## Permission to read the file in the github repo 
+env:
+    AWS_REGION: us-east-1 ## This is the region 
+    ECS_CLUSTER: research-rag-cluster ## This is the cluster where ECS is based 
+    ROLE_ARN: ${{vars.AWS_ROLE_ARN}} ## It uses the iam role policy assigned under the given role arn and uses the permissions 
+
+jobs: 
+## Starting the job 
+    deploy: 
+        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }} 
+        ## Deploy only if the CI run is successful 
+        runs-on: ubuntu-latest  ## Only runs on ubuntu latest 
+        steps:
+            - uses: actions/checkout@v4 ## Downloads the exact source code tested by CI 
+              with: 
+                ref: ${{github.event.workflow_run.head_sha}} ## Specifies which commit to exactly download 
+            - uses: aws-actions/configure-aws-credentials@v4 ## Authenticating Github Actions with AWS using OIDC and IAM role.  
+              with: 
+                role-to-assume: ${{env.ROLE_ARN}} 
+                aws-region: ${{ env.AWS_REGION}}
+            - id: ecr 
+              uses: aws-actions/amazon-ecr-login@v2 ## This steps logs docker into ecr so that docker can push and pull container images 
+              ## This steps also produces the output called registry which will later be used ! 
+            - name: Build and Push 
+              id: build
+              env: 
+                ## These can be used only for the process that will be worked under the build and push 
+                REGISTRY: ${{steps.ecr.outputs.registry}} ## The registry to be used should come from the output 
+                TAG: ${{ github.event.workflow_run.head_sha}} ## The latest commit
+              run: |
+                docker build -t $REGISTRY/research-rag-api:$TAG ./api 
+                docker push $REGISTRY/research-rag-api:$TAG
+
+                docker build -t $REGISTRY/research-rag-worker:$TAG ./worker 
+                docker push $REGISTRY/research-rag-worker:$TAG
+
+                docker build -t $REGISTRY/research-rag-ui:$TAG ./ui 
+                docker push $REGISTRY/research-rag-ui:$TAG
+
+                echo "api_image=$REGISTRY/research-rag-api:$TAG" >> $GITHUB_OUTPUT
+                echo "worker_image=$REGISTRY/research-rag-worker:$TAG" >> $GITHUB_OUTPUT
+                echo "ui_image=$REGISTRY/research-rag-ui:$TAG" >> $GITHUB_OUTPUT
+
+            - name: Render API
+              id: render_api
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: infra/task-def-api.json
+                container-name: api-container 
+                image: ${{steps.build.outputs.api_image}}
+
+            - name: Render Worker
+              id: render_worker
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: infra/task-def-worker.json
+                container-name: worker-container 
+                image: ${{steps.build.outputs.worker_image}}
+
+            - name: Render UI
+              id: render_ui
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                task-definition: infra/task-def-ui.json
+                container-name: ui-container 
+                image: ${{steps.build.outputs.ui_image}}
+            - name: Deploy API 
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
+              with:
+                task-definition: ${{steps.render_api.outputs.task_definition}}
+                service: api 
+                cluster: ${{ env.ECS_CLUSTER }}
+                wait-for-service-stability: true 
+            - name: Deploy UI 
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
+              with:
+                task-definition: ${{steps.render_ui.outputs.task_definition}}
+                service: ui 
+                cluster: ${{ env.ECS_CLUSTER }}
+                wait-for-service-stability: true 
+
+            - name: Deploy Worker 
+              uses: aws-actions/amazon-ecs-deploy-task-definition@v2 
+              with:
+                task-definition: ${{steps.render_worker.outputs.task_definition}}
+                service: worker 
+                cluster: ${{ env.ECS_CLUSTER }}
+                wait-for-service-stability: true 
+
+
+            ## So we build the docker image using the docker file and giving it a name and then push that image to the ecr location and each time the image will have the new name starting after : 
+                
+
+
+
+
+
+
+            
