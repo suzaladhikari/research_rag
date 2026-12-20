@@ -1,0 +1,5 @@
+{
+    "family": "research-rag-api", 
+    "networkMode": "awscvpc", 
+    
+}
