@@ -22,7 +22,7 @@ for inf in file_information.json():
     c1.write(inf["file_name"])
     c2.write(inf["status"])
     if c3.button("❌️", key = f"del_{inf['file_id']}"):
-        r = requests.delete(f"{API_LINK}/documents/{inf["file_id"]}")
+        r = requests.delete(f"{API_LINK}/documents/{inf['file_id']}")
         if r.ok:
             st.rerun()
         else:
