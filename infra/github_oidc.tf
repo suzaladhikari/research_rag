@@ -56,9 +56,9 @@ resource "aws_iam_role_policy" "github-ecr-push" {
 
                 ]
                 Resource = [
-                    aws_ecr_repository.api.arn, 
-                    aws_ecr_repository.ui.arn, 
-                    aws_ecr_repository.worker.arn 
+                    aws_ecr_repository.services["api"].arn, 
+                    aws_ecr_repository.servies["ui"].arn, 
+                    aws_ecr_repository.services["worker"].arn 
                 ]
             }
         ]
