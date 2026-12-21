@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 uploaded_files = st.file_uploader("Please upload the files in here", type = ["pdf", "txt", "json"], accept_multiple_files=True)
 ## API 
 load_dotenv()
-API_LINK = os.getenv("API_URL")
+API_LINK = os.getenv("API_URL","http://127.0.0.1:8000")
 print(API_LINK)
 if uploaded_files and st.button("Submit"):
     for uploaded_file in uploaded_files:
