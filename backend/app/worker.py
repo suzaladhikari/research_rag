@@ -12,7 +12,8 @@ from sentence_transformers import SentenceTransformer
 from fastapi import HTTPException
 load_dotenv()
 ### Creating connection with the database 
-connection = psycopg2.connect(os.getenv("DATABASE_URL")) ## Connecting with the database
+url = os.getenv("DATABASE_URL")
+connection = psycopg2.connect(url) if url else psycopg2.connect(host = os.getenv("DB_HOST"), dbname = os.getenv("DB_NAME"), user = os.getenv("DB_USER"), passowrd = os.getenv("DB_PASSWORD"), port = 5432) ## Connecting with the database
 register_vector(connection) ##The connection now accepts the column with the vecor format as well
 
 ### Tranformer model to be used
