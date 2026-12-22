@@ -19,7 +19,7 @@ router = APIRouter()
 BUCKET_NAME = os.getenv("BUCKET_NAME")
 ## Creating the connection to the database 
 url = os.getenv("DATABASE_URL")
-connection = psycopg2.connect(url) if url else psycopg2.connect(host = os.getenv("DB_HOST"), dbname = os.getenv("DB_NAME"), user = os.getenv("DB_USER"), passowrd = os.getenv("DB_PASSWORD"), port = 5432) ## Connecting with the database
+
 print(connection)
 register_vector(connection) ##The connection now accepts the column with the vecor format as well
 
