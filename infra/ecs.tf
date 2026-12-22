@@ -92,6 +92,7 @@ resource "aws_ecs_task_definition" "worker" {
             { name = "DB_NAME", value = "rag_db" },
             { name = "DB_USER", value = "rag_admin" }
         ]
+        secrets = [{ name = "DB_PASSWORD", valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::" }]
         logConfiguration = {
         logDriver = "awslogs"
         options = {
