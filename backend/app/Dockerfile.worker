@@ -7,4 +7,5 @@ RUN pip install --no-cache-dir torch \
 
 RUN pip install --no-cache-dir -r requirements.txt 
 COPY backend/app/main.py ./backend/app/worker.py
+COPY database/ ./database/
 CMD ["python", "-u", "worker.py"]
