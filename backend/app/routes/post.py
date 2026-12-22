@@ -13,14 +13,13 @@ from pgvector.psycopg2 import register_vector
 from google import genai
 from google.genai import types 
 from botocore.exceptions import BotoCoreError
-
+from database.db import get_connection, init_db
 load_dotenv()
 router = APIRouter()
 BUCKET_NAME = os.getenv("BUCKET_NAME")
 ## Creating the connection to the database 
-url = os.getenv("DATABASE_URL")
-
-print(connection)
+connection = get_connection()
+init_db(connection)
 register_vector(connection) ##The connection now accepts the column with the vecor format as well
 
 ### Anthropic Client 
