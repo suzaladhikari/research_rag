@@ -87,6 +87,11 @@ resource "aws_ecs_task_definition" "worker" {
         name = "worker-conatiner" ## Name of the container after the conatiner is created for the ecs 
         image = "${aws_ecr_repository.services["worker"].repository_url}:latest" ## This is the image that will run 
             ## adding the logo configuraiton 
+        environment = [
+            { name = "DB_HOST", value = aws_db_instance.pg.address },
+            { name = "DB_NAME", value = "rag_db" },
+            { name = "DB_USER", value = "rag_admin" }
+        ]
         logConfiguration = {
         logDriver = "awslogs"
         options = {
