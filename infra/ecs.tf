@@ -23,6 +23,12 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
         portMappings = [ ## This tells the ECS which port the container will receive the network traffic on
             {containerPort = 8000, protocol = "tcp"}
         ]
+                environment = [
+            { name = "DB_HOST", value = aws_db_instance.pg.address },
+            { name = "DB_NAME", value = "rag_db" },
+            { name = "DB_USER", value = "rag_admin" }
+        ]
+        secrets = [{ name = "DB_PASSWORD", valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::" }]
         ### Setting up the log Configuration details
         logConfiguration = {
         logDriver = "awslogs"
