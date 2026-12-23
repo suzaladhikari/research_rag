@@ -5,7 +5,9 @@ resource "aws_cloudwatch_log_group" "api" {
   name = "/ecs/research-rag-api"
   retention_in_days = 7
 }
-
+data "aws_secretsmanager_secret" "gemini" {
+    name = "research-rag/gemini"
+}
 ### Task definition is all about the settings for ecs to run the ecr images
 resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for the api 
     family = "research-rag-api" ## Name of the task 
@@ -42,6 +44,7 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
     }])
 
 }
+### way to access gemini secrets 
 
 ### Creating the cloudwatch logs for the ui 
 resource "aws_cloudwatch_log_group" "ui" {
