@@ -29,7 +29,7 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
             { name = "DB_HOST", value = aws_db_instance.pg.address },
             { name = "DB_NAME", value = "rag_db" },
             { name = "DB_USER", value = "rag_admin" },
-            { name  = "SQS_URL",value = "https://sqs.us-east-1.amazonaws.com/871640285396/security-rag-sqs"},
+            { name  = "SQS_URL",value = aws_sqs_queue.retrieve.url},
             {name = "BUCKET_NAME", value = aws_s3_bucket.uploads.bucket}
         ]
         secrets = [
@@ -77,7 +77,7 @@ resource "aws_ecs_task_definition" "ui" {
         image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
         portMappings = [{containerPort = 8501, protocol = "tcp"}]
             ## adding the logo configuraiton 
-        environment = [{name = "API_URL", value = "http://10.0.11.180:8000"}]
+        environment = [{name = "API_URL", value = "http://10.0.11.134:8000"}]
         logConfiguration = {
         logDriver = "awslogs"
         options = {
@@ -111,7 +111,7 @@ resource "aws_ecs_task_definition" "worker" {
             { name = "DB_HOST", value = aws_db_instance.pg.address },
             { name = "DB_NAME", value = "rag_db" },
             { name = "DB_USER", value = "rag_admin" },
-            { name  = "SQS_URL",value = "https://sqs.us-east-1.amazonaws.com/871640285396/security-rag-sqs"},
+            { name  = "SQS_URL",value = aws_sqs_queue.retrieve.url},
             {name = "BUCKET_NAME", value = aws_s3_bucket.uploads.bucket}
         ]
         secrets = [{ name = "DB_PASSWORD", valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::" }]
