@@ -108,7 +108,8 @@ resource "aws_ecs_task_definition" "worker" {
         environment = [
             { name = "DB_HOST", value = aws_db_instance.pg.address },
             { name = "DB_NAME", value = "rag_db" },
-            { name = "DB_USER", value = "rag_admin" }
+            { name = "DB_USER", value = "rag_admin" },
+            { name  = "SQS_URL",value = "https://sqs.us-east-1.amazonaws.com/871640285396/security-rag-sqs"}
         ]
         secrets = [{ name = "DB_PASSWORD", valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::" }]
         logConfiguration = {
