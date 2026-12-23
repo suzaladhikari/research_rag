@@ -29,6 +29,7 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
             { name = "DB_HOST", value = aws_db_instance.pg.address },
             { name = "DB_NAME", value = "rag_db" },
             { name = "DB_USER", value = "rag_admin" },
+            { name  = "SQS_URL",value = "https://sqs.us-east-1.amazonaws.com/871640285396/security-rag-sqs"},
             {name = "BUCKET_NAME", value = "security-rag-uploads-f769d2c0"}
         ]
         secrets = [
