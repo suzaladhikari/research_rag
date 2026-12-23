@@ -60,6 +60,11 @@ resource "aws_iam_role" "ecs_execution" {
             Service = "ecs-tasks.amazonaws.com" ## Who is allowed to use this role - ECS
         }
         Action = "sts:AssumeRole"
+    },
+    {
+        Effect = "Allow"
+        Action = "secretsmanager:GetSecretValue"
+        Resources = aws_db_instance.pg.master_user_secret[0].secret_arn
     }]
   })
 }
