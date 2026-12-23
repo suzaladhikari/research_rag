@@ -72,7 +72,7 @@ resource "aws_iam_role_policy" "secret_db" {
     Statement = [{
         Effect = "Allow"
         Action = "secretsmanager:GetSecretValue"
-        Resource = aws_db_instance.pg.master_user_secret[0].secret_arn
+        Resource = [aws_db_instance.pg.master_user_secret[0].secret_arn,data.aws_secretsmanager_secret.gemini.arn]
     }]
   })
 }
