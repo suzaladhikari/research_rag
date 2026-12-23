@@ -30,7 +30,16 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
             { name = "DB_NAME", value = "rag_db" },
             { name = "DB_USER", value = "rag_admin" }
         ]
-        secrets = [{ name = "DB_PASSWORD", valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::" }]
+        secrets = [
+        {
+            name      = "DB_PASSWORD"
+            valueFrom = "${aws_db_instance.pg.master_user_secret[0].secret_arn}:password::"
+        },
+        {
+            name      = "GEMINI_API_KEY"
+            valueFrom = "${data.aws_secretsmanager_secret.gemini.arn}:GEMINI_API_KEY::"
+        }
+        ]
         ### Setting up the log Configuration details
         logConfiguration = {
         logDriver = "awslogs"
