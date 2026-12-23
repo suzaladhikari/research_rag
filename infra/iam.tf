@@ -66,6 +66,14 @@ resource "aws_iam_role" "ecs_execution" {
 ### Giving the permission to see secretes to the ecs 
 resource "aws_iam_role_policy" "secret_db" {
   name = "read_db_secret"
+  role = aws_iam_role.ecs_execution.id
+  policy = jsonencode({
+    Version = "2012-10-17"  
+      {
+        Effect = "Allow"
+        Action = "secretsmanager:GetSecretValue"
+        Resources = aws_db_instance.pg.master_user_secret[0].secret_arn
+    }
 }
 ## What does the IAM role do actually ?
 resource "aws_iam_role_policy_attachment" "ecs_execution" { ## What kind of permission does ECS gets
