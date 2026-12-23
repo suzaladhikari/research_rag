@@ -1,4 +1,4 @@
-CREATE TABLE documents (
+CREATE TABLE if not EXISTS documents (
     file_id TEXT PRIMARY KEY,
     file_name TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'uploaded',

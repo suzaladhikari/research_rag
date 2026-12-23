@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS vector; -- Creating the vector extension to store the vector embeddings 
 
 -- Creating the table to add the information of the chunks 
-CREATE table chunks (
+CREATE table if not EXISTS chunks (
     id TEXT PRIMARY KEY, -- each vector unique id 
     file_id TEXT NOT NULL,  -- common file id belongs to the same id
     file_name TEXT NOT NULL, -- name of the file
