@@ -57,3 +57,23 @@ digraph {
 """)
 
 st.caption("From a user's question to a context-aware AI-generated answer.")
+
+st.divider()
+st.subheader("Key Design Choices")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.markdown("**Asynchronous Processing**")
+    st.write("Documents are processed in the background, keeping the application responsive.")
+    st.caption("Scalability · Amazon SQS")
+
+with col2:
+    st.markdown("**Dead-Letter Queue**")
+    st.write("Repeatedly failed tasks are isolated without disrupting the main processing pipeline.")
+    st.caption("Reliability · Fault tolerance")
+
+with col3:
+    st.markdown("**HNSW Index**")
+    st.write("Approximate nearest-neighbor search enables faster retrieval of relevant document chunks.")
+    st.caption("Performance · pgvector")
