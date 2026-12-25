@@ -36,3 +36,24 @@ st.markdown("When you ask a question, your question is converted into a vector e
 
 st.subheader("6. 🤖 Answer Generation")
 st.markdown("The retrieved text chunks, along with your original question, are passed to Google's Gemini model. Gemini uses this context to generate an answer, which is then displayed through the Streamlit interface.")
+
+st.divider()
+st.title("Question Flow")
+
+st.graphviz_chart("""
+digraph {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#1E293B", fontcolor="white", color="#64748B", fontname="Arial", margin="0.2,0.15"];
+    edge [color="#94A3B8", arrowsize=0.8];
+
+    Question [label="Question"];
+    Embedding [label="Embedding"];
+    Search [label="Similarity Search"];
+    Gemini [label="Gemini"];
+    Answer [label="Answer"];
+
+    Question -> Embedding -> Search -> Gemini -> Answer;
+}
+""")
+
+st.caption("From a user's question to a context-aware AI-generated answer.")
