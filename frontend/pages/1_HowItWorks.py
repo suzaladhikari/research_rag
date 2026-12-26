@@ -15,27 +15,27 @@ Users are strongly encouraged to verify important information against the origin
 """, icon="⚠️")
 
 st.divider()
-st.title("Upload Flow: From Your First Upload to Your First Answer")
+st.subheader("From Upload to Answer")
+st.markdown("A look at what happens behind the scenes when you upload a document and ask a question.")
 
-st.markdown("Ever wondered what happens behind the scenes when you upload a document and ask a question? Let's walk through the entire journey, from uploading your first PDF to receiving your first AI-generated answer.")
+steps = [
+    ("01", "Document Upload", "Your PDF is sent to the backend and securely stored in an S3 bucket.", "Streamlit · FastAPI · Amazon S3"),
+    ("02", "Message Queuing", "A message is queued for background processing without blocking the upload request.", "Amazon SQS"),
+    ("03", "Background Processing", "A dedicated worker extracts text from the PDF and divides it into smaller chunks.", "ECS Fargate · PyPDF"),
+    ("04", "Embedding & Storage", "Text chunks are converted into 384-dimensional vectors and stored in the database.", "MiniLM · PostgreSQL · pgvector"),
+    ("05", "Question & Retrieval", "Your question is embedded to retrieve the most semantically relevant document chunks.", "Vector Similarity · HNSW"),
+    ("06", "Answer Generation", "Gemini uses the retrieved context and your question to generate an answer.", "Google Gemini")
+]
 
-st.subheader("1. 📤 Document Upload")
-st.markdown("When you upload a PDF through the Streamlit interface, the document is sent to the FastAPI backend, which stores the original file in an Amazon S3 bucket.")
-
-st.subheader("2. 📬 Message Queuing")
-st.markdown("Once the document is uploaded, the backend sends a message to Amazon SQS. Instead of making you wait for the entire document to be processed, DocuQuery uses asynchronous processing to handle this task in the background.")
-
-st.subheader("3. ⚙️ Background Processing")
-st.markdown("A background worker running on AWS ECS Fargate retrieves the message from the queue, downloads the PDF from S3, extracts its text, and divides it into smaller, manageable chunks.")
-
-st.subheader("4. 🧠 Embedding and Storage")
-st.markdown("Each text chunk is converted into a 384-dimensional numerical representation, known as a vector embedding, using the all-MiniLM-L6-v2 embedding model. These embeddings and their corresponding text chunks are stored in an Amazon RDS PostgreSQL database using the pgvector extension.")
-
-st.subheader("5. 🔍 Question and Retrieval")
-st.markdown("When you ask a question, your question is converted into a vector embedding using the same embedding model. DocuQuery performs a vector similarity search to retrieve the most semantically relevant chunks from your document.")
-
-st.subheader("6. 🤖 Answer Generation")
-st.markdown("The retrieved text chunks, along with your original question, are passed to Google's Gemini model. Gemini uses this context to generate an answer, which is then displayed through the Streamlit interface.")
+for start in range(0, len(steps), 3):
+    cols = st.columns(3)
+    for col, (number, title, description, technology) in zip(cols, steps[start:start + 3]):
+        with col:
+            st.caption(f"STEP {number}")
+            st.markdown(f"**{title}**")
+            st.write(description)
+            st.caption(technology)
+    st.write("")
 
 st.divider()
 st.title("Question Flow")
@@ -77,3 +77,16 @@ with col3:
     st.markdown("**HNSW Index**")
     st.write("Approximate nearest-neighbor search enables faster retrieval of relevant document chunks.")
     st.caption("Performance · pgvector")
+
+### Developers section 
+with st.sidebar:
+    st.divider()
+    st.markdown("#### About the Developer")
+    st.markdown("**Sujal Adhikari**")
+    st.caption("Computer Science & Mathematics student passionate about AI, machine learning, and cloud engineering.")
+
+    st.markdown("""
+    [Portfolio](https://suzaladhikari.github.io/portfolio_w/) · [LinkedIn](https://www.linkedin.com/in/sujaladhikari3) · [GitHub](https://github.com/suzaladhikari) · [Email](mailto:sujal.adhikari.ds@gmail.com)
+    """)
+
+    st.caption("Built with curiosity and a passion for learning.")
