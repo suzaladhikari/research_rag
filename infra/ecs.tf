@@ -23,7 +23,7 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
         name = "api-container" ## Name of the contianer after the container is created from ECS 
         image = "${aws_ecr_repository.services["api"].repository_url}:latest" ## This is the image that will run 
         portMappings = [ ## This tells the ECS which port the container will receive the network traffic on
-            {containerPort = 8000, protocol = "tcp"}
+            {containerPort = 8000, protocol = "tcp", name = "api-port", appProtocol = "http"}
         ]
                 environment = [
             { name = "DB_HOST", value = aws_db_instance.pg.address },
