@@ -80,7 +80,6 @@ with col3:
 
 ### Developers section 
 with st.sidebar:
-    st.divider()
     st.markdown("#### About the Developer")
     st.markdown("**Sujal Adhikari**")
     st.caption("Computer Science & Mathematics student passionate about AI, machine learning, and cloud engineering.")
