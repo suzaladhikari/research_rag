@@ -77,7 +77,7 @@ resource "aws_ecs_task_definition" "ui" {
         image = "${aws_ecr_repository.services["ui"].repository_url}:latest" ## This is the image that will run 
         portMappings = [{containerPort = 8501, protocol = "tcp"}]
             ## adding the logo configuraiton 
-        environment = [{name = "API_URL", value = "http://10.0.11.134:8000"}]
+        environment = [{name = "API_URL", value = "http://api:8000"}]
         logConfiguration = {
         logDriver = "awslogs"
         options = {
