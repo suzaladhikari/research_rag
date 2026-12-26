@@ -18,9 +18,13 @@ load_dotenv()
 router = APIRouter()
 BUCKET_NAME = os.getenv("BUCKET_NAME")
 ## Creating the connection to the database 
+print("connecting", flush=True)
 connection = get_connection()
+print("connected", flush=True)
 init_db(connection)
-register_vector(connection) ##The connection now accepts the column with the vecor format as well
+print("init done", flush=True)
+register_vector(connection)
+print("vector registered", flush=True)##The connection now accepts the column with the vecor format as well
 
 ### Anthropic Client 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
