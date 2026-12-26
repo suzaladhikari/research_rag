@@ -14,8 +14,8 @@ resource "aws_ecs_task_definition" "api" { ## Setting up the task definition for
     network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
     requires_compatibilities = ["FARGATE"] ## This task must be compatible with Fargate
 
-    cpu = "256"  ## 0.25 vCPU 
-    memory = "512" ## 512 MiB 
+    cpu = "1024"  ## 0.25 vCPU 
+    memory = "2048" ## 512 MiB 
 
     execution_role_arn =  aws_iam_role.ecs_execution.arn  
     task_role_arn = aws_iam_role.app_task.arn 
@@ -99,8 +99,8 @@ resource "aws_ecs_task_definition" "worker" {
     family = "research-rag-worker"
     network_mode = "awsvpc" ## Gives tasks its own ip address and network interface 
     requires_compatibilities = ["FARGATE"] ## This task must be compatible with Fargate
-    cpu = "256"  ## 0.25 vCPU 
-    memory = "512" ## 512 MiB 
+    cpu = "1024"  ## 0.25 vCPU 
+    memory = "2048" ## 512 MiB 
     execution_role_arn = aws_iam_role.ecs_execution.arn
     task_role_arn = aws_iam_role.app_task.arn 
     container_definitions = jsonencode([{
