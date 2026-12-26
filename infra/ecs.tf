@@ -143,6 +143,22 @@ resource "aws_ecs_service" "api" {
       subnets = [aws_subnet.private[0].id]## Subnet it belongs to 
       security_groups = [aws_security_group.api.id]
     }
+
+    ### Creating the serivce connection where on clicking the url will give an access to api 
+    service_connect_configuration {
+      enabled = true 
+      namespace = aws_service_discovery_http_namespace.rag.arn ### This will be the part of the service discovery https 
+
+      ## Type of service 
+      service {
+        port_name = "api-port" ## It forwards the incoing requests to the container port identified by api-port , it should match the name with the port assigned in the task definition 
+        discovery_name = "api" ## name under which ECS registers the service 
+        client_alias { ## Defining actual address where the streamlit will use to communicate 
+          dns_name = "api" 
+          port = 8000
+        }
+      }
+    }
 }
 
 resource "aws_ecs_service" "ui" {
@@ -159,6 +175,10 @@ resource "aws_ecs_service" "ui" {
       target_group_arn = aws_lb_target_group.ui.arn 
       container_name = "ui-conatiner"
       container_port = 8501 
+    }
+    service_connect_configuration {
+      enabled = true 
+      namespace = aws_service_discovery_http_namespace.rag.arn 
     }
 
 }
