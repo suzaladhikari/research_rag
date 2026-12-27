@@ -93,6 +93,8 @@ def posting_question_vector(question: QuestionStatus):
             LIMIT 8 
     """, (vectors, vectors))
         rows = cur.fetchall() ## 5 differnt list of tuples will be created
+        for r in rows:
+            print(r, flush=True)
 
     similar_details = {"results" : [
         {"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in rows
