@@ -90,7 +90,7 @@ def posting_question_vector(question: QuestionStatus):
             SELECT file_id, chunk_index, chunks, 1 - (embedding <=> %s::vector) AS similarity,file_name
             FROM chunks 
             ORDER BY embedding <=> %s::vector
-            LIMIT 5 
+            LIMIT 8 
     """, (vectors, vectors))
         rows = cur.fetchall() ## 5 differnt list of tuples will be created
 
