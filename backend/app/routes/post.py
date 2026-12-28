@@ -97,13 +97,14 @@ def posting_question_vector(question: QuestionStatus):
             file_id = rows[0][0]
         cur.execute("""SELECT chunks FROM chunks WHERE file_id = %s AND chunk_index = 0""", (file_id,))
         first_chunk = cur.fetchone()
+        first_text = f"[0] (start of document)\n{first_chunk[0]}\n\n" if first_chunk else ""
         for r in rows:
             print(r, flush=True)
 
     similar_details = {"results" : [
         {"file_id" : r[0], "chunk_index" : r[1], "text": r[2], "similarity": float(r[3]), "file_name": r[4]} for r in rows
     ]    } ## Returns the dictionary of the top 5 similar chunks
-    out = context_creater(similar_details, question, first_chunk)
+    out = context_creater(similar_details, question, first_text)
     return {"output" : out} 
     
 ### Getting the documents endpoint 
@@ -157,7 +158,7 @@ def delete_object(file_id: str):
     
 
 ### Creating the context for the llm and generating the response 
-def context_creater(similar_details, question, first_chunk):
+def context_creater(similar_details, question, first_text):
     system_message = """You are a research assistant that answers questions about uploaded
     documents. Use only the context provided. If the context does not
     contain the answer, say you don't know. Some chunks begin or end
@@ -166,7 +167,7 @@ def context_creater(similar_details, question, first_chunk):
     The top 8 context are given below"""
 
     context = "\n\n".join(f"""[{i+1}], ({c["file_name"]}), chunk {c["chunk_index"]})\n{c["text"]}""" for  i,c in enumerate(similar_details["results"]))
-    final_message = system_message + "\n" +first_chunk+ context
+    final_message = system_message + "\n" + first_text + "\n" + context
 
     response = client.models.generate_content(
         model = 'gemini-3.5-flash-lite',
