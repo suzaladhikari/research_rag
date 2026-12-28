@@ -93,10 +93,11 @@ def posting_question_vector(question: QuestionStatus):
             LIMIT 8 
     """, (vectors, vectors))
         rows = cur.fetchall() ## 8 differnt list of tuples will be created
+        first_chunk = None
         if rows: 
             file_id = rows[0][0]
-        cur.execute("""SELECT chunks FROM chunks WHERE file_id = %s AND chunk_index = 0""", (file_id,))
-        first_chunk = cur.fetchone()
+            cur.execute("""SELECT chunks FROM chunks WHERE file_id = %s AND chunk_index = 0""", (file_id,))
+            first_chunk = cur.fetchone()
         first_text = f"[0] (start of document)\n{first_chunk[0]}\n\n" if first_chunk else ""
         for r in rows:
             print(r, flush=True)
