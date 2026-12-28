@@ -92,7 +92,10 @@ def posting_question_vector(question: QuestionStatus):
             ORDER BY embedding <=> %s::vector
             LIMIT 8 
     """, (vectors, vectors))
-        rows = cur.fetchall() ## 5 differnt list of tuples will be created
+        rows = cur.fetchall() ## 8 differnt list of tuples will be created
+        if rows: 
+            file_id = rows[0][0]
+        
         for r in rows:
             print(r, flush=True)
 
@@ -159,10 +162,11 @@ def context_creater(similar_details, question):
     contain the answer, say you don't know. Some chunks begin or end
     mid-sentence, so don't guess how a cut-off sentence ends. Cite
     sources like [1], [2]. Quote numbers exactly as they appear.
-    The top 5 context are given below"""
+    The top 8 context are given below"""
 
     context = "\n\n".join(f"""[{i+1}], ({c["file_name"]}), chunk {c["chunk_index"]})\n{c["text"]}""" for  i,c in enumerate(similar_details["results"]))
     final_message = system_message + "\n" + context
+
     response = client.models.generate_content(
         model = 'gemini-3.5-flash-lite',
         config = types.GenerateContentConfig(
