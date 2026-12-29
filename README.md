@@ -1,1 +1,1 @@
-# research_rag
+# DocuQuery 
