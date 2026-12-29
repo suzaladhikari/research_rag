@@ -49,4 +49,18 @@ Manual spot checks on small test sets.
 - Title and author questions often miss on similarity alone, so the first chunk
   of the top-matching file is always added.
 - Search spans all uploaded files; there is no per-document filter.
+  
+## Setup
 
+DocuQuery is AWS-native and doesn't run locally: files live in S3, jobs in SQS
+and vectors in RDS (pgvector). To deploy it you need an AWS account, the AWS
+CLI, Terraform, Docker and a Gemini API key.
+
+## Deploy from your machine
+
+It runs on AWS, not locally. You need:
+
+- An AWS account and configured AWS CLI
+- Terraform
+- Docker
+- A Gemini API key
